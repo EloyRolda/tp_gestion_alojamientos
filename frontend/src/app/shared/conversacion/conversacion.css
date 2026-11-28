@@ -1,0 +1,67 @@
+.conversacion__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+}
+
+.mensaje--propio {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.mensaje--ajeno {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.mensaje__autor {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.mensaje__globo {
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  white-space: pre-wrap;
+}
+
+.mensaje--propio .mensaje__globo {
+  background: var(--color-dorado-suave);
+}
+
+.mensaje--ajeno .mensaje__globo {
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+}
+
+.mensaje__hora {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  margin-top: 0.2rem;
+}
+
+.campo-contador {
+  font-size: 0.8rem;
+  text-align: right;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+}
+
+.btn {
+  min-height: 44px;
+}

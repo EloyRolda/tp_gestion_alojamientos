@@ -14,6 +14,7 @@ import { ReportarService } from '../../../core/services/reportar.service';
 import { explicarCancelacion, explicarResultado, formatearPesos, notaPrevia } from '../../../core/utils/cancelacion.util';
 import { PAGOS_SIMULADOS } from '../../../core/config/api.config';
 import { hoyIso, sumarDias } from '../../../core/utils/fecha.util';
+import { Conversacion } from '../../../shared/conversacion/conversacion';
 
 /// SCRUM-39 / RF20, RF23, RF25. Detalle de una reserva propia desde el lado
 /// del anfitrion: confirmar (SOLICITADA -> CONFIRMADA, dispara la preferencia
@@ -24,7 +25,7 @@ import { hoyIso, sumarDias } from '../../../core/utils/fecha.util';
 @Component({
   selector: 'app-detalle-reserva-anfitrion',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink, Estado, Esqueleto],
+  imports: [DatePipe, DecimalPipe, RouterLink, Estado, Esqueleto, Conversacion],
   templateUrl: './detalle-reserva-anfitrion.html',
   styleUrl: './detalle-reserva-anfitrion.css',
 })

@@ -19,6 +19,7 @@ import { explicarCancelacion, explicarResultado, notaPrevia } from '../../../cor
 import { PAGOS_SIMULADOS } from '../../../core/config/api.config';
 import { hoyIso } from '../../../core/utils/fecha.util';
 import { CalendarioRango, RangoOcupado } from '../../../shared/calendario-rango/calendario-rango';
+import { Conversacion } from '../../../shared/conversacion/conversacion';
 
 /// SCRUM-31 / RF21, RF22, RF29, RF31, RF40. Detalle completo de una reserva
 /// propia: estado, desglose del pago (embebido en ReservaResponseDTO.pago, no
@@ -33,7 +34,7 @@ import { CalendarioRango, RangoOcupado } from '../../../shared/calendario-rango/
 @Component({
   selector: 'app-detalle-reserva',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, CalendarioRango, ErrorCampo],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, CalendarioRango, ErrorCampo, Conversacion],
   templateUrl: './detalle-reserva.html',
   styleUrl: './detalle-reserva.css',
 })

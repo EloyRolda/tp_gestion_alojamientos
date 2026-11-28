@@ -1,0 +1,53 @@
+<section class="stack card">
+  <h2>Mensajes con {{ nombreOtraParte() }}</h2>
+
+  @if (cargando() && mensajes().length === 0) {
+    <p class="text-muted">Cargando mensajes…</p>
+  } @else {
+    @if (errorCarga()) {
+      <p class="text-danger">{{ errorCarga() }}</p>
+    }
+
+    @if (mensajes().length === 0) {
+      <p class="text-muted">Todavía no hay mensajes. Escribí para coordinar la estadía.</p>
+    } @else {
+      <div class="conversacion__lista" #lista>
+        @for (m of mensajes(); track m.id) {
+          <div class="mensaje" [class.mensaje--propio]="m.propio" [class.mensaje--ajeno]="!m.propio">
+            @if (!m.propio) {
+              <span class="mensaje__autor">{{ m.nombreAutor }}</span>
+            }
+            <div class="mensaje__globo">{{ m.texto }}</div>
+            <span class="mensaje__hora">{{ m.fecha | date: 'dd/MM HH:mm' }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+
+  @if (puedeEscribir()) {
+    <form class="stack" (submit)="$event.preventDefault(); enviar()">
+      <div class="field">
+        <label for="mensaje-texto">Mensaje</label>
+        <textarea
+          id="mensaje-texto"
+          maxlength="1000"
+          rows="3"
+          [ngModel]="texto()"
+          (ngModelChange)="texto.set($event); errorEnvio.set(null)"
+          (keydown)="onKeydown($event)"
+          name="mensaje"
+          [attr.aria-invalid]="errorEnvio() ? true : null"
+          [attr.aria-describedby]="errorEnvio() ? 'mensaje-error' : null"
+        ></textarea>
+        <div class="campo-contador">{{ texto().length }}/1000</div>
+        <app-error-campo campo="mensaje" [mensaje]="errorEnvio()" />
+      </div>
+      <button type="submit" class="btn btn--primario" [disabled]="enviando() || !texto().trim()">
+        {{ enviando() ? 'Enviando...' : 'Enviar' }}
+      </button>
+    </form>
+  } @else {
+    <p class="text-muted">La reserva está cerrada: podés leer los mensajes, pero no escribir.</p>
+  }
+</section>
