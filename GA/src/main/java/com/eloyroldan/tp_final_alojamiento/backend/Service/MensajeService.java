@@ -6,6 +6,7 @@ package com.eloyroldan.tp_final_alojamiento.backend.Service;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MensajeDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ParticipantesReservaDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ResumenConversacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.ESTADORESERVA;
 import com.eloyroldan.tp_final_alojamiento.backend.Evento.MensajeRecibido;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.ParametroInvalidoException;
@@ -18,7 +19,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -119,6 +123,40 @@ public class MensajeService {
 
     public void borrarPorAlojamiento(Long idAlojamiento) {
         mensajeRepository.borrarPorAlojamiento(idAlojamiento);
+    }
+
+    public List<ResumenConversacionDTO> misConversaciones(Long idUsuario) {
+        List<Mensaje> mensajes = mensajeRepository.findParaBandeja(idUsuario);
+
+        Map<Long, List<Mensaje>> porReserva = mensajes.stream()
+                .collect(Collectors.groupingBy(m -> m.getReserva().getIdReserva()));
+
+        return porReserva.values().stream()
+                .map(lista -> {
+                    Mensaje ultimo = lista.get(0);
+                    Reserva reserva = ultimo.getReserva();
+                    Usuario anfitrion = reserva.getAlojamiento().getAnfitrion();
+                    boolean soyAnfitrion = anfitrion.getId().equals(idUsuario);
+                    Usuario otraParte = soyAnfitrion ? reserva.getCliente() : anfitrion;
+                    long sinLeer = lista.stream()
+                            .filter(m -> !m.getAutor().getId().equals(idUsuario) && !m.isLeido())
+                            .count();
+                    return new ResumenConversacionDTO(
+                            reserva.getIdReserva(),
+                            reserva.getAlojamiento().getTitulo(),
+                            nombreCompleto(otraParte),
+                            soyAnfitrion,
+                            ultimo.getTexto(),
+                            ultimo.getFechaEnvio(),
+                            sinLeer
+                    );
+                })
+                // Primero las que tienen algo sin leer (sin importar cuantos) y, dentro de
+                // cada grupo, de la mas reciente a la mas vieja.
+                .sorted(Comparator
+                        .comparing((ResumenConversacionDTO c) -> c.sinLeer() > 0).reversed()
+                        .thenComparing(ResumenConversacionDTO::fechaUltimo, Comparator.reverseOrder()))
+                .toList();
     }
 
     private void validarParticipante(ParticipantesReservaDTO p, Long idUsuario) {

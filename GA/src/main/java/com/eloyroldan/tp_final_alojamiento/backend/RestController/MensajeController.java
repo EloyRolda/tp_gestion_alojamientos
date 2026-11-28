@@ -6,6 +6,7 @@ package com.eloyroldan.tp_final_alojamiento.backend.RestController;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.MensajeRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MensajeDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ResumenConversacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.MensajeService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.UsuarioService;
 import jakarta.validation.Valid;
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/Mensaje")
 @RequiredArgsConstructor
@@ -22,6 +25,11 @@ public class MensajeController {
 
     private final MensajeService mensajeService;
     private final UsuarioService usuarioService;
+
+    @GetMapping("/conversaciones")
+    public List<ResumenConversacionDTO> conversaciones(Authentication auth) {
+        return mensajeService.misConversaciones(usuarioService.obtenerPorIdentificador(auth.getName()).getId());
+    }
 
     @GetMapping("/reserva/{idReserva}")
     public ConversacionDTO conversacion(@PathVariable Long idReserva,

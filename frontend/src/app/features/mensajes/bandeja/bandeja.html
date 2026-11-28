@@ -1,0 +1,37 @@
+<div class="page-header">
+  <h1>Mensajes</h1>
+  <p class="text-muted">Tus conversaciones con anfitriones y clientes.</p>
+</div>
+
+@if (cargando()) {
+  <app-esqueleto />
+} @else if (errorCarga()) {
+  <p class="text-danger">{{ errorCarga() }}</p>
+} @else if (conversaciones().length === 0) {
+  <app-vacio
+    titulo="Todavía no tenés mensajes"
+    texto="Cuando escribas o te escriban desde una reserva, la conversación aparece acá."
+  ></app-vacio>
+} @else {
+  <div class="bandeja-lista">
+    @for (c of conversaciones(); track c.idReserva) {
+      <a
+        class="tarjeta-conversacion"
+        [routerLink]="enlace(c)"
+        fragment="mensajes"
+      >
+        <div class="tarjeta-conversacion__principal">
+          <span class="titulo">{{ c.tituloAlojamiento }}</span>
+          <span class="nombre">{{ c.nombreOtraParte }}</span>
+        </div>
+        <div class="tarjeta-conversacion__mensaje">
+          <span class="texto">{{ textoRecortado(c.ultimoTexto) }}</span>
+          <span class="fecha">{{ c.fechaUltimo | date: 'dd/MM HH:mm' }}</span>
+          @if (c.sinLeer > 0) {
+            <span class="sin-leer">{{ c.sinLeer }}</span>
+          }
+        </div>
+      </a>
+    }
+  </div>
+}

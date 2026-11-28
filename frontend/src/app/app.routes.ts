@@ -44,6 +44,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cliente/resumen-gastos/resumen-gastos').then((m) => m.ResumenGastos),
     canActivate: [roleGuard(['CLIENTE'])],
   },
+  {
+    path: 'mensajes',
+    title: 'Mensajes',
+    loadComponent: () => import('./features/mensajes/bandeja/bandeja').then((m) => m.Bandeja),
+    canActivate: [roleGuard(['CLIENTE', 'ANFITRION'])],
+  },
   // Anfitrion: solo para ese rol (el administrador no publica ni cobra), se
   // descarga recien al entrar.
   {

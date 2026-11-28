@@ -45,4 +45,17 @@ public interface MensajeRepository extends JpaRepository<Mensaje, Long> {
             )
             """)
     int borrarPorAlojamiento(@Param("idAlojamiento") Long idAlojamiento);
+
+    @Query("""
+            select m
+            from Mensaje m
+            join fetch m.reserva r
+            join fetch r.alojamiento aloj
+            join fetch aloj.anfitrion anfit
+            join fetch r.cliente cliente
+            join fetch m.autor autor
+            where cliente.id = :idUsuario or anfit.id = :idUsuario
+            order by m.fechaEnvio desc, m.idMensaje desc
+            """)
+    List<Mensaje> findParaBandeja(@Param("idUsuario") Long idUsuario);
 }

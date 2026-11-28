@@ -19,3 +19,13 @@ export interface Conversacion {
   puedeEscribir: boolean;
   mensajes: Mensaje[];
 }
+
+export interface ResumenConversacion {
+  idReserva: number;
+  tituloAlojamiento: string;
+  nombreOtraParte: string;
+  soyAnfitrion: boolean;
+  ultimoTexto: string;
+  fechaUltimo: string;
+  sinLeer: number;
+}

@@ -35,6 +35,11 @@ public class NotificacionService {
     }
 
     @Transactional
+    public boolean existeSinLeer(Long idDestinatario, TIPONOTIFICACION tipo, String enlace) {
+        return notificacionRepository.existsByDestinatario_IdAndTipoAndEnlaceAndLeidaFalse(idDestinatario, tipo, enlace);
+    }
+
+    @Transactional
     public List<NotificacionDTO> listarMias(Long idUsuario) {
         return notificacionRepository
                 .findTop30ByDestinatario_IdOrderByFechaCreacionDescIdNotificacionDesc(idUsuario)

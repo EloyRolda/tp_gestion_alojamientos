@@ -3,6 +3,7 @@ package com.eloyroldan.tp_final_alojamiento.backend.Service.Notificacion;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.TIPONOTIFICACION;
 import com.eloyroldan.tp_final_alojamiento.backend.Evento.*;
 import com.eloyroldan.tp_final_alojamiento.backend.Model.Usuario;
+import com.eloyroldan.tp_final_alojamiento.backend.Service.NotificacionService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,7 @@ public class NotificadorEventos {
 
     private final List<CanalNotificacion> canales;
     private final UsuarioService usuarioService;
+    private final NotificacionService notificacionService;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void escucharReservaSolicitada(ReservaSolicitada evento) {
@@ -163,6 +165,26 @@ public class NotificadorEventos {
                 // en las bases ya creadas y ddl-auto=update no cambia eso. La campana
                 // trata el texto vacio como "aviso sin enlace".
                 "",
+                false
+        );
+        enviar(aviso);
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void escucharMensajeRecibido(MensajeRecibido evento) {
+        String enlace = evento.destinatarioEsAnfitrion()
+                ? "/anfitrion/reservas/" + evento.idReserva() + "#mensajes"
+                : "/mis-reservas/" + evento.idReserva() + "#mensajes";
+
+        if (notificacionService.existeSinLeer(evento.idDestinatario(), TIPONOTIFICACION.MENSAJE_NUEVO, enlace)) {
+            return;
+        }
+
+        Aviso aviso = new Aviso(
+                evento.idDestinatario(),
+                TIPONOTIFICACION.MENSAJE_NUEVO,
+                evento.nombreAutor() + " te escribió sobre «" + evento.tituloAlojamiento() + "».",
+                enlace,
                 false
         );
         enviar(aviso);

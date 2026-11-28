@@ -66,12 +66,14 @@
               <p class="perfil__grupo">Mis viajes</p>
               <a routerLink="/mis-reservas" routerLinkActive="perfil__item--activo">Mis reservas</a>
               <a routerLink="/mis-favoritos" routerLinkActive="perfil__item--activo">Mis favoritos</a>
+              <a routerLink="/mensajes" routerLinkActive="perfil__item--activo">Mensajes</a>
               <a routerLink="/mis-gastos" routerLinkActive="perfil__item--activo">Mis gastos</a>
             }
             @if (rol() === 'ANFITRION') {
               <p class="perfil__grupo">Anfitrión</p>
               <a routerLink="/anfitrion/alojamientos" routerLinkActive="perfil__item--activo">Mis alojamientos</a>
               <a routerLink="/anfitrion/reservas" routerLinkActive="perfil__item--activo">Reservas recibidas</a>
+              <a routerLink="/mensajes" routerLinkActive="perfil__item--activo">Mensajes</a>
               <a routerLink="/anfitrion/cobros-pendientes" routerLinkActive="perfil__item--activo">Cobros pendientes</a>
               <a routerLink="/anfitrion/resumen" routerLinkActive="perfil__item--activo">Resumen</a>
             }
