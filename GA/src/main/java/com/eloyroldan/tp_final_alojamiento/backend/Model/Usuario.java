@@ -119,4 +119,12 @@ public class Usuario {
 
     @Column(name = "fecha_suspension")
     private LocalDateTime fechaSuspension;
+
+    /// Foto de perfil publica, guardada en Cloudinary
+    @Column(name = "foto_url", length = 500)
+    private String fotoUrl;
+
+    /// Public id de Cloudinary para poder borrar la imagen al cambiarla o quitarla
+    @Column(name = "foto_public_id", length = 200)
+    private String fotoPublicId;
 }

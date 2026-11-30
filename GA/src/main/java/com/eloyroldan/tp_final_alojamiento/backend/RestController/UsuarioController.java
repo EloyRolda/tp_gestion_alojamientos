@@ -11,11 +11,13 @@ import com.eloyroldan.tp_final_alojamiento.backend.Service.JwtService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.UsuarioService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -109,6 +111,20 @@ public class UsuarioController {
     public ResponseEntity<?> eliminar(@PathVariable Long id) {
         usuarioService.borrarPorId(id);
         return ResponseEntity.ok("Usuario desactivado correctamente");
+    }
+
+    //---------------------------------------- FOTO DE PERFIL ----------------------------------------
+
+    @PostMapping(value = "/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UsuarioResponseDTO> subirFoto(@RequestParam("file") MultipartFile file, Authentication auth) {
+        Usuario usuario = usuarioService.obtenerPorIdentificador(auth.getName());
+        return ResponseEntity.ok(usuarioService.cambiarFoto(usuario.getId(), file));
+    }
+
+    @DeleteMapping("/foto")
+    public ResponseEntity<UsuarioResponseDTO> quitarFoto(Authentication auth) {
+        Usuario usuario = usuarioService.obtenerPorIdentificador(auth.getName());
+        return ResponseEntity.ok(usuarioService.quitarFoto(usuario.getId()));
     }
 
     //---------------------------------------- ALIAS DE COBRO (Payouts) ----------------------------------------

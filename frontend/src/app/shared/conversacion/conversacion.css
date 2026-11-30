@@ -23,10 +23,16 @@
   align-items: flex-start;
 }
 
+.mensaje__quien {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
 .mensaje__autor {
   font-size: 0.8rem;
   color: var(--color-text-muted);
-  margin-bottom: 0.15rem;
 }
 
 .mensaje__globo {

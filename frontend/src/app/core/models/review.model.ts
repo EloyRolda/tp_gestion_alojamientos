@@ -9,4 +9,5 @@ export interface Review {
   tituloAlojamiento: string;
   idCliente: number;
   nombreCliente: string;
+  fotoCliente?: string | null;
 }

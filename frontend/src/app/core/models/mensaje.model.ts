@@ -9,6 +9,7 @@ export interface Mensaje {
   fecha: string;
   leido: boolean;
   propio: boolean;
+  fotoAutor?: string | null;
 }
 
 export interface Conversacion {

@@ -56,6 +56,16 @@ export class UsuarioService {
     );
   }
 
+  subirFoto(archivo: File): Observable<Usuario> {
+    const formData = new FormData();
+    formData.append('file', archivo);
+    return this.http.post<Usuario>(`${API_BASE_URL}/Usuario/foto`, formData);
+  }
+
+  quitarFoto(): Observable<Usuario> {
+    return this.http.delete<Usuario>(`${API_BASE_URL}/Usuario/foto`);
+  }
+
   listarTodos(): Observable<Usuario[]> {
     return this.http.get<Usuario[]>(`${API_BASE_URL}/Usuario/listar`);
   }

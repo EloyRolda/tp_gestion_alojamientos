@@ -17,6 +17,7 @@ import { VisorFotos } from '../../../shared/visor-fotos/visor-fotos';
 import { crearPaginado } from '../../../core/utils/paginado.util';
 import { Paginador } from '../../../shared/paginador/paginador';
 import { BotonFavorito } from '../../../shared/boton-favorito/boton-favorito';
+import { Avatar } from '../../../shared/avatar/avatar';
 
 /// SCRUM-24 / RF15, RF16, RF17, RF35. "id" se bindea solo desde la ruta
 /// :id gracias a withComponentInputBinding() (app.config.ts).
@@ -32,7 +33,7 @@ import { BotonFavorito } from '../../../shared/boton-favorito/boton-favorito';
 @Component({
   selector: 'app-detalle-alojamiento',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink, Esqueleto, VisorFotos, Paginador, BotonFavorito],
+  imports: [DatePipe, DecimalPipe, RouterLink, Esqueleto, VisorFotos, Paginador, BotonFavorito, Avatar],
   templateUrl: './detalle-alojamiento.html',
   styleUrl: './detalle-alojamiento.css',
 })

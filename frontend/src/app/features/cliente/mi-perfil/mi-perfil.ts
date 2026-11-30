@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { UsuarioService, UsuarioModificar, AliasCobroInfo } from '../../../core/services/usuario.service';
@@ -7,6 +7,7 @@ import { ErroresCampo, enfocarPrimerError, erroresDelBackend, hayErrores, sinErr
 import { ErrorCampo } from '../../../shared/error-campo/error-campo';
 import { Esqueleto } from '../../../shared/esqueleto/esqueleto';
 import { AvisoService } from '../../../core/services/aviso.service';
+import { Avatar } from '../../../shared/avatar/avatar';
 
 interface FormPerfil {
   nombre: string;
@@ -35,7 +36,7 @@ const FORM_VACIO: FormPerfil = {
 @Component({
   selector: 'app-mi-perfil',
   standalone: true,
-  imports: [FormsModule, Esqueleto, ErrorCampo],
+  imports: [FormsModule, Esqueleto, ErrorCampo, Avatar],
   templateUrl: './mi-perfil.html',
   styleUrl: './mi-perfil.css',
 })
@@ -43,6 +44,12 @@ export class MiPerfil {
   private readonly auth = inject(AuthService);
   private readonly aviso = inject(AvisoService);
   private readonly usuarioService = inject(UsuarioService);
+
+  readonly usuario = this.auth.usuario;
+  readonly nombreCompleto = computed(() => {
+    const u = this.usuario();
+    return u ? `${u.nombre} ${u.apellido}` : '';
+  });
 
   readonly form = signal<FormPerfil>({ ...FORM_VACIO });
   readonly cargando = signal(true);
@@ -53,6 +60,10 @@ export class MiPerfil {
   /// Para no cambiar la contraseña por una con un error de tipeo (y quedar afuera).
   readonly repetirPassword = signal('');
   readonly exito = signal(false);
+
+  readonly subiendoFoto = signal(false);
+  readonly quitandoFoto = signal(false);
+  readonly fotoError = signal<string | null>(null);
 
   readonly rol = this.auth.rol;
   readonly aliasCobroActual = signal<string | null>(null);
@@ -92,6 +103,51 @@ export class MiPerfil {
   actualizarRepetirPassword(valor: string): void {
     this.repetirPassword.set(valor);
     this.errores.update((e) => sinError(e, 'password2'));
+  }
+
+  onArchivoSeleccionado(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith('image/')) {
+      this.fotoError.set('El archivo debe ser una imagen (jpg, png, webp, etc).');
+      return;
+    }
+
+    this.fotoError.set(null);
+    this.subiendoFoto.set(true);
+
+    this.usuarioService.subirFoto(archivo).subscribe({
+      next: () => {
+        this.subiendoFoto.set(false);
+        this.aviso.mostrar('Foto actualizada');
+        this.auth.refrescarPerfil().subscribe();
+      },
+      error: (err) => {
+        this.subiendoFoto.set(false);
+        this.fotoError.set(extraerMensajeError(err));
+      },
+    });
+  }
+
+  quitarFoto(): void {
+    this.fotoError.set(null);
+    this.quitandoFoto.set(true);
+
+    this.usuarioService.quitarFoto().subscribe({
+      next: () => {
+        this.quitandoFoto.set(false);
+        this.aviso.mostrar('Foto quitada');
+        this.auth.refrescarPerfil().subscribe();
+      },
+      error: (err) => {
+        this.quitandoFoto.set(false);
+        this.fotoError.set(extraerMensajeError(err));
+      },
+    });
   }
 
   guardar(): void {

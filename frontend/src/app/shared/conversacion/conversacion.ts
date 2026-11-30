@@ -7,13 +7,14 @@ import { MensajeService } from '../../core/services/mensaje.service';
 import { Conversacion as ConversacionModel } from '../../core/models/mensaje.model';
 import { extraerMensajeError } from '../../core/utils/http-error.util';
 import { ErrorCampo } from '../error-campo/error-campo';
+import { Avatar } from '../avatar/avatar';
 
 /// Componente standalone que muestra la conversación de una reserva y permite
 /// escribir mensajes mientras esté abierta. Se actualiza sola cada 5 segundos.
 @Component({
   selector: 'app-conversacion',
   standalone: true,
-  imports: [DatePipe, FormsModule, ErrorCampo],
+  imports: [DatePipe, FormsModule, ErrorCampo, Avatar],
   templateUrl: './conversacion.html',
   styleUrl: './conversacion.css',
 })

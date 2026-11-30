@@ -2,3 +2,31 @@
   max-width: 640px;
   margin-inline: auto;
 }
+
+.foto-perfil {
+  margin-bottom: 1rem;
+}
+
+.foto-perfil__contenedor {
+  display: flex;
+  justify-content: center;
+  margin-block: 0.5rem;
+}
+
+.foto-perfil__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Repite la regla global porque aca los input tienen width 100% y la pisaban
+   (el input de archivo escondido sumaba un pixel de scroll en 360) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

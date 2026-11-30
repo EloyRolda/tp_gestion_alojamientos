@@ -180,7 +180,8 @@ public class MensajeService {
                 m.getTexto(),
                 m.getFechaEnvio(),
                 m.isLeido(),
-                autor.getId().equals(idUsuario)
+                autor.getId().equals(idUsuario),
+                autor.getFotoUrl()
         );
     }
 

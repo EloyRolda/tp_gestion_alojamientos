@@ -38,7 +38,15 @@
         aria-haspopup="true"
         [attr.aria-label]="etiquetaAvatar()"
       >
-        <app-kaza variante="avatar" />
+        @if (usuario()?.fotoUrl) {
+          <app-avatar
+            [fotoUrl]="usuario()!.fotoUrl"
+            [nombre]="usuario()!.nombre + ' ' + usuario()!.apellido"
+            [tamanio]="44"
+          />
+        } @else {
+          <app-kaza variante="avatar" />
+        }
       </button>
 
       @if (menuAbierto()) {

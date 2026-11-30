@@ -74,7 +74,10 @@
             <app-paginador [total]="reviews().length" [(pagina)]="paginadoReviews.pagina" [(porPagina)]="paginadoReviews.porPagina" idSelector="resenas-por-pagina" nombreSingular="reseña" nombrePlural="reseñas" />
             @for (review of paginadoReviews.visibles(); track review.idReview) {
               <article class="card">
-                <p><strong>{{ review.nombreCliente }}</strong> &middot; {{ review.puntuacion }}/5 &middot; {{ review.fecha | date: 'dd/MM/yyyy' }}</p>
+                <div class="review__encabezado">
+                  <app-avatar [fotoUrl]="review.fotoCliente" [nombre]="review.nombreCliente" [tamanio]="32" />
+                  <p><strong>{{ review.nombreCliente }}</strong> &middot; {{ review.puntuacion }}/5 &middot; {{ review.fecha | date: 'dd/MM/yyyy' }}</p>
+                </div>
                 <p>{{ review.comentario }}</p>
                 @if (puedeReportarResena(review)) {
                   <button type="button" class="btn" (click)="reportarResena(review)">Reportar</button>

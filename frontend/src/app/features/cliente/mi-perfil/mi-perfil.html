@@ -4,6 +4,48 @@
   @if (cargando()) {
     <app-esqueleto tipo="formulario" [cantidad]="4" />
   } @else {
+    <section class="stack card foto-perfil" aria-labelledby="foto-perfil-titulo">
+      <h2 id="foto-perfil-titulo">Foto de perfil</h2>
+
+      <div class="foto-perfil__contenedor">
+        <app-avatar [fotoUrl]="usuario()?.fotoUrl ?? null" [nombre]="nombreCompleto()" [tamanio]="96" />
+      </div>
+
+      <input
+        #inputFoto
+        type="file"
+        accept="image/*"
+        class="visually-hidden"
+        (change)="onArchivoSeleccionado($event)"
+      />
+
+      <div class="foto-perfil__acciones">
+        <button
+          type="button"
+          class="btn"
+          (click)="inputFoto.click()"
+          [disabled]="subiendoFoto() || quitandoFoto()"
+        >
+          {{ subiendoFoto() ? 'Subiendo...' : (usuario()?.fotoUrl ? 'Cambiar foto' : 'Subir foto') }}
+        </button>
+
+        @if (usuario()?.fotoUrl) {
+          <button
+            type="button"
+            class="btn btn--secundario"
+            (click)="quitarFoto()"
+            [disabled]="subiendoFoto() || quitandoFoto()"
+          >
+            {{ quitandoFoto() ? 'Quitando...' : 'Quitar foto' }}
+          </button>
+        }
+      </div>
+
+      @if (fotoError()) {
+        <app-error-campo campo="foto" [mensaje]="fotoError()" />
+      }
+    </section>
+
     <form class="stack" (submit)="$event.preventDefault(); guardar()">
       <div class="form-grid">
         <div class="field">

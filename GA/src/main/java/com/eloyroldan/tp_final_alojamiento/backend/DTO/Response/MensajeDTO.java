@@ -10,5 +10,6 @@ public record MensajeDTO(
         String texto,
         LocalDateTime fecha,
         boolean leido,
-        boolean propio
+        boolean propio,
+        String fotoAutor
 ) {}

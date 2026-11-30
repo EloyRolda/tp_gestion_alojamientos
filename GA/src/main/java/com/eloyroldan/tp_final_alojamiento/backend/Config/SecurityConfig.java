@@ -80,6 +80,7 @@ public class SecurityConfig {
 
                         // ── USUARIO ──────────────────────────────────────────
                         .requestMatchers("/Usuario/me").authenticated()
+                        .requestMatchers("/Usuario/foto").authenticated()
                         .requestMatchers(
                                 "/Usuario/listar",
                                 "/Usuario/listar/clientes",

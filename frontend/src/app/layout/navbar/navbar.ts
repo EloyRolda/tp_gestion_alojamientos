@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { Kaza } from '../../shared/kaza/kaza';
 import { AvisoService } from '../../core/services/aviso.service';
 import { Campana } from '../../shared/campana/campana';
+import { Avatar } from '../../shared/avatar/avatar';
 
 /// Encabezado de la app (SCRUM-63): logo con Kaza, buscador siempre a mano y el
 /// avatar con el menu de la cuenta. El menu se arma segun el rol autenticado
@@ -16,7 +17,7 @@ import { Campana } from '../../shared/campana/campana';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, FormsModule, Kaza, Campana],
+  imports: [RouterLink, RouterLinkActive, FormsModule, Kaza, Campana, Avatar],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })

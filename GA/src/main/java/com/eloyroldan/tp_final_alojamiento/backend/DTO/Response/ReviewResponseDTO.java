@@ -24,6 +24,7 @@ public class ReviewResponseDTO {
     private String tituloAlojamiento;
     private Long idCliente;
     private String nombreCliente;
+    private String fotoCliente;
 
     public static ReviewResponseDTO desde(Review review) {
         return new ReviewResponseDTO(
@@ -32,6 +33,7 @@ public class ReviewResponseDTO {
                 review.getReserva().getAlojamiento().getIdAlojamiento(),
                 review.getReserva().getAlojamiento().getTitulo(),
                 review.getReserva().getCliente().getId(),
-                review.getReserva().getCliente().getNombre());
+                review.getReserva().getCliente().getNombre(),
+                review.getReserva().getCliente().getFotoUrl());
     }
 }

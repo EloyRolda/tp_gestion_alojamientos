@@ -26,11 +26,12 @@ public class UsuarioResponseDTO {
     private String aliasCobro;
     private LocalDateTime fechaRegistro;
     private TIPOUSUARIO tipo;
+    private String fotoUrl;
 
     public static UsuarioResponseDTO desde(Usuario u) {
         return new UsuarioResponseDTO(
                 u.getId(), u.getNombre(), u.getApellido(), u.getUsuarioLogin(),
                 u.getEmail(), u.getTelefono(), u.getActivo(), u.getEmailVerificado(), u.getAliasCobro(),
-                u.getFechaRegistro(), u.getTipo());
+                u.getFechaRegistro(), u.getTipo(), u.getFotoUrl());
     }
 }

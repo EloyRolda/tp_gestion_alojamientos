@@ -14,6 +14,7 @@ export interface Usuario {
   aliasCobro: string | null;
   fechaRegistro: string;
   tipo: TipoUsuario;
+  fotoUrl?: string | null;
 }
 
 /// Espejo de UsuarioRegistroDTO.

@@ -4,6 +4,7 @@ import com.eloyroldan.tp_final_alojamiento.backend.DTO.UsuarioModificarDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.UsuarioRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.AliasCobroInfoDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MotivoReporteDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.UsuarioResponseDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.MOTIVOREPORTE;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.TIPOUSUARIO;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.IdNoEncontradoException;
@@ -12,12 +13,14 @@ import com.eloyroldan.tp_final_alojamiento.backend.Exception.RecursoDuplicadoExc
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.UnautorizedExeption;
 import com.eloyroldan.tp_final_alojamiento.backend.Model.Usuario;
 import com.eloyroldan.tp_final_alojamiento.backend.Repository.UsuarioRepository;
+import com.eloyroldan.tp_final_alojamiento.backend.Service.Galeria.CloudinaryService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.HtmlUtils;
 
 import java.time.LocalDateTime;
@@ -37,6 +40,7 @@ public class UsuarioService {
     private final PasswordEncoder passwordEncoder;
     private final AliasCobroService aliasCobroService;
     private final EmailService emailService;
+    private final CloudinaryService cloudinaryService;
 
     /// VerificacionService depende de UsuarioService (para marcar el correo
     /// verificado y para buscar por email al reenviar), asi que esta referencia
@@ -365,5 +369,55 @@ public class UsuarioService {
         usuario.setAliasCobro(valor.trim());
         usuarioRepository.save(usuario);
         return info;
+    }
+
+    //---------------------------------------- FOTO DE PERFIL ----------------------------------------
+
+    @Transactional
+    public UsuarioResponseDTO cambiarFoto(Long idUsuario, MultipartFile archivo) {
+        if (archivo == null || archivo.isEmpty()) {
+            throw new ParametroInvalidoException("El archivo no puede estar vacío.");
+        }
+        String contentType = archivo.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            throw new ParametroInvalidoException("El archivo debe ser una imagen (jpg, png, webp, etc).");
+        }
+
+        Usuario usuario = obtenerPorId(idUsuario);
+        String publicIdAnterior = usuario.getFotoPublicId();
+
+        Map<String, String> resultado = cloudinaryService.upload(archivo);
+        usuario.setFotoUrl(resultado.get("secure_url"));
+        usuario.setFotoPublicId(resultado.get("public_id"));
+
+        if (publicIdAnterior != null) {
+            try {
+                cloudinaryService.delete(publicIdAnterior);
+            } catch (RuntimeException e) {
+                log.warn("No se pudo borrar la foto anterior de Cloudinary para usuario {}: {}", idUsuario, e.getMessage());
+            }
+        }
+
+        usuarioRepository.save(usuario);
+        return UsuarioResponseDTO.desde(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO quitarFoto(Long idUsuario) {
+        Usuario usuario = obtenerPorId(idUsuario);
+        String publicId = usuario.getFotoPublicId();
+
+        if (publicId != null) {
+            try {
+                cloudinaryService.delete(publicId);
+            } catch (RuntimeException e) {
+                log.warn("No se pudo borrar la foto de Cloudinary para usuario {}: {}", idUsuario, e.getMessage());
+            }
+        }
+
+        usuario.setFotoUrl(null);
+        usuario.setFotoPublicId(null);
+        usuarioRepository.save(usuario);
+        return UsuarioResponseDTO.desde(usuario);
     }
 }
