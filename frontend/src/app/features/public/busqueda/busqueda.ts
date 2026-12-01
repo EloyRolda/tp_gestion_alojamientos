@@ -1,11 +1,14 @@
 import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { NgIf, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, map, of } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { AlojamientoService } from '../../../core/services/alojamiento.service';
 import { CatalogoService } from '../../../core/services/catalogo.service';
+import { BusquedaService } from '../../../core/services/busqueda.service';
 import { Alojamiento } from '../../../core/models/alojamiento.model';
 import { Servicio } from '../../../core/models/servicio.model';
+import { FiltrosBusqueda } from '../../../core/models/busqueda.model';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { AlojamientoCard } from '../../../shared/alojamiento-card/alojamiento-card';
 import { MapaAlojamientos } from '../../../shared/mapa-alojamientos/mapa-alojamientos';
@@ -39,16 +42,21 @@ const OPCIONES_POR_PAGINA = [12, 24, 36, 48];
 ///
 /// Modo mapa (SCRUM-66): el componente del mapa va en un bloque @defer, asi que
 /// Leaflet no pesa en la pagina de quien solo usa la lista.
+///
+/// Busqueda natural (SCRUM-90): campo "Contanos que buscas" + boton "Interpretar"
+/// Al interpretar, el backend devuelve filtros (texto, precio, huespedes,
+/// servicios) que se aplican a los mismos controles de siempre
 @Component({
   selector: 'app-busqueda',
   standalone: true,
-  imports: [FormsModule, NgTemplateOutlet, AlojamientoCard, MapaAlojamientos, Esqueleto, Vacio, Kaza, BuscadorLista],
+  imports: [FormsModule, NgIf, NgTemplateOutlet, AlojamientoCard, MapaAlojamientos, Esqueleto, Vacio, Kaza, BuscadorLista],
   templateUrl: './busqueda.html',
   styleUrl: './busqueda.css',
 })
 export class Busqueda {
   private readonly alojamientoService = inject(AlojamientoService);
   private readonly catalogoService = inject(CatalogoService);
+  private readonly busquedaService = inject(BusquedaService);
 
   private readonly todos = signal<Alojamiento[]>([]);
   private readonly serviciosPorAlojamiento = signal<Map<number, number[]>>(new Map());
@@ -68,6 +76,11 @@ export class Busqueda {
   readonly precioMax = signal<number | null>(null);
   readonly capacidadMin = signal<number | null>(null);
   readonly serviciosSeleccionados = signal<Set<number>>(new Set());
+
+  /// Estado del interprete de busquedas en lenguaje natural (SCRUM-90)
+  readonly interpretando = signal(false);
+  readonly mensajeInterpretacion = signal<string | null>(null);
+  readonly errorInterpretacion = signal<string | null>(null);
 
   /// Valores sugeridos para no tener que escribir numeros: rangos de precio por
   /// noche y cantidad minima de huespedes. Un toque los aplica y otro los saca.
@@ -237,6 +250,72 @@ export class Busqueda {
     this.precioMax.set(null);
     this.capacidadMin.set(null);
     this.serviciosSeleccionados.set(new Set());
+  }
+
+  /// Frase libre del campo Contanos que buscas: va aparte del filtro de texto
+  /// para que la lista no se filtre por la oracion entera mientras se escribe
+  readonly consultaNatural = signal('');
+
+  /// Interpreta la frase con el backend y aplica los filtros devueltos
+  interpretar(): void {
+    if (this.interpretando()) return;
+
+    const texto = this.consultaNatural().trim();
+    if (!texto) return;
+    this.interpretando.set(true);
+    this.mensajeInterpretacion.set(null);
+    this.errorInterpretacion.set(null);
+
+    this.busquedaService.interpretar(texto)
+      .pipe(finalize(() => this.interpretando.set(false)))
+      .subscribe({
+        next: (filtros) => {
+          this.texto.set(filtros.texto ?? '');
+          this.precioMin.set(filtros.precioMin);
+          this.precioMax.set(filtros.precioMax);
+          this.capacidadMin.set(filtros.huespedes);
+          this.serviciosSeleccionados.set(new Set(filtros.servicios ?? []));
+          this.pagina.set(1);
+          this.mensajeInterpretacion.set(
+            filtros.interpretado
+              ? this.formatearMensajeInterpretado(filtros)
+              : 'Buscamos el texto tal cual.'
+          );
+        },
+        error: (err) => {
+          this.errorInterpretacion.set(extraerMensajeError(err));
+        },
+      });
+  }
+
+  private formatearMensajeInterpretado(filtros: FiltrosBusqueda): string {
+    const partes: string[] = [];
+    if (filtros.texto?.trim()) {
+      partes.push(filtros.texto.trim());
+    }
+
+    const min = filtros.precioMin;
+    const max = filtros.precioMax;
+    if (min != null && max != null) {
+      partes.push(`de $${this.formatearNumero(min)} a $${this.formatearNumero(max)}`);
+    } else if (max != null) {
+      partes.push(`hasta $${this.formatearNumero(max)}`);
+    } else if (min != null) {
+      partes.push(`desde $${this.formatearNumero(min)}`);
+    }
+
+    if (filtros.huespedes != null) {
+      partes.push(`${filtros.huespedes} ${filtros.huespedes === 1 ? 'huésped' : 'huéspedes'}`);
+    }
+
+    partes.push(...filtros.nombresServicios);
+
+    if (partes.length === 0) return 'Entendimos: sin filtros';
+    return 'Entendimos: ' + partes.join(' · ');
+  }
+
+  private formatearNumero(valor: number): string {
+    return new Intl.NumberFormat('es-AR').format(valor);
   }
 
   /// Un input numerico vaciado por el usuario llega como null o como ''.

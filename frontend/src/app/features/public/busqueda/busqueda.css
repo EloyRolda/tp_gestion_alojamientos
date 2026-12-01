@@ -72,6 +72,43 @@
   width: 100%;
 }
 
+/* Bloque de busqueda en lenguaje natural (SCRUM-90) */
+.interpretar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--sombra);
+}
+
+.interpretar__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.interpretar__fila input {
+  flex: 1;
+  min-width: min(100%, 260px);
+}
+
+.interpretar__fila .btn {
+  min-height: var(--tap-size);
+}
+
+@media (max-width: 767.98px) {
+  .interpretar__fila {
+    flex-direction: column;
+  }
+
+  .interpretar__fila .btn {
+    width: 100%;
+  }
+}
+
 @media (min-width: 1024px) {
   .busqueda {
     display: grid;

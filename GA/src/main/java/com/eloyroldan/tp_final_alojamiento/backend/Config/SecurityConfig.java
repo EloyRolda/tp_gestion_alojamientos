@@ -179,6 +179,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/Reporte/*/resolver").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/Reporte/motivos").hasAnyRole("ADMIN", "CLIENTE", "ANFITRION")
 
+                        // ── BUSQUEDA ─────────────────────────────────────────
+                        .requestMatchers(HttpMethod.POST, "/Busqueda/interpretar").permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

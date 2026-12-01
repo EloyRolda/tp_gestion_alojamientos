@@ -1,6 +1,37 @@
 <section class="stack">
   <h1>Buscar alojamientos</h1>
 
+  <!-- Nuevo bloque de busqueda en lenguaje natural (SCRUM-90) -->
+  <div class="interpretar">
+    <div class="field">
+      <label for="busqueda-natural">Contanos qué buscás</label>
+      <div class="interpretar__fila">
+        <input
+          id="busqueda-natural"
+          type="search"
+          enterkeyhint="search"
+          placeholder="Ej: algo para 4 cerca del mar con pileta, hasta 80 mil"
+          [ngModel]="consultaNatural()"
+          (ngModelChange)="consultaNatural.set($event)"
+          name="busquedaNatural"
+          (keydown.enter)="interpretar()"
+        />
+        <button type="button" class="btn btn--primario" (click)="interpretar()" [disabled]="interpretando()">
+          {{ interpretando() ? 'Interpretando…' : 'Interpretar' }}
+        </button>
+      </div>
+      @if (interpretando()) {
+        <p class="text-muted" aria-live="polite">Interpretando…</p>
+      }
+      @if (mensajeInterpretacion()) {
+        <p class="text-muted" aria-live="polite">{{ mensajeInterpretacion() }}</p>
+      }
+      @if (errorInterpretacion()) {
+        <p class="text-danger" aria-live="polite">{{ errorInterpretacion() }}</p>
+      }
+    </div>
+  </div>
+
   <div class="busqueda">
     <form class="filtros" (submit)="$event.preventDefault()" aria-label="Filtros de búsqueda">
       <div class="field">
@@ -23,9 +54,7 @@
         (click)="alternarFiltros()"
       >
         {{ filtrosAbiertos() ? 'Ocultar filtros' : 'Más filtros' }}
-        @if (filtrosActivos() > 0) {
-          <span class="filtros__contador">({{ filtrosActivos() }} activos)</span>
-        }
+        <span *ngIf="filtrosActivos() > 0" class="filtros__contador">({{ filtrosActivos() }} activos)</span>
       </button>
 
       <div id="filtros-panel" class="filtros__panel" [class.filtros__panel--abierto]="filtrosAbiertos()">
@@ -83,21 +112,19 @@
 
         <!-- Los servicios pueden ser muchos: en vez de una lista eterna en la
              barra, un boton que abre la carta con todos para tildar. -->
-        @if (serviciosDisponibles().length > 0) {
-          <div class="filtros__grupo">
-            <span class="filtros__titulo" id="servicios-titulo">Servicios</span>
-            <button type="button" class="sugerido filtros__servicios-btn" aria-describedby="servicios-titulo" [disabled]="!serviciosListos()" (click)="abrirServicios()">
-              @if (!serviciosListos()) {
-                Cargando servicios…
-              } @else {
-                {{ serviciosSeleccionados().size === 0 ? 'Elegir servicios' : 'Servicios (' + serviciosSeleccionados().size + ')' }}
-              }
-            </button>
-            @if (nombresSeleccionados()) {
-              <p class="filtros__elegidos text-muted">{{ nombresSeleccionados() }}</p>
+        <div *ngIf="serviciosDisponibles().length > 0" class="filtros__grupo">
+          <span class="filtros__titulo" id="servicios-titulo">Servicios</span>
+          <button type="button" class="sugerido filtros__servicios-btn" aria-describedby="servicios-titulo" [disabled]="!serviciosListos()" (click)="abrirServicios()">
+            @if (!serviciosListos()) {
+              Cargando servicios…
+            } @else {
+              {{ serviciosSeleccionados().size === 0 ? 'Elegir servicios' : 'Servicios (' + serviciosSeleccionados().size + ')' }}
             }
-          </div>
-        }
+          </button>
+          @if (nombresSeleccionados()) {
+            <p class="filtros__elegidos text-muted">{{ nombresSeleccionados() }}</p>
+          }
+        </div>
 
         <button type="button" class="btn" (click)="limpiarFiltros()">Limpiar filtros</button>
       </div>
@@ -115,26 +142,25 @@
       } @else {
         <div class="resultados-barra">
           <p class="text-muted" aria-live="polite">
-            @if (modo() === 'lista' && totalPaginas() > 1) {
+            <ng-container *ngIf="modo() === 'lista' && totalPaginas() > 1; else noPagina">
               {{ desde() }}–{{ hasta() }} de {{ resultados().length }} alojamientos
-            } @else {
+            </ng-container>
+            <ng-template #noPagina>
               {{ resultados().length }} {{ resultados().length === 1 ? 'alojamiento' : 'alojamientos' }}
-            }
+            </ng-template>
           </p>
           <div class="resultados-barra__derecha">
-          @if (modo() === 'lista' && resultados().length > opcionesPorPagina[0]) {
-            <div class="por-pagina">
-              <label for="busqueda-por-pagina">Mostrar</label>
-              <select id="busqueda-por-pagina" [value]="porPagina()" (change)="cambiarPorPagina($any($event.target).value)">
-                @for (o of opcionesPorPagina; track o) {
-                  <option [value]="o" [selected]="o === porPagina()">{{ o }}</option>
-                }
-              </select>
-            </div>
-          }
-          @if (modo() === 'lista' && totalPaginas() > 1) {
+          <div *ngIf="modo() === 'lista' && resultados().length > opcionesPorPagina[0]" class="por-pagina">
+            <label for="busqueda-por-pagina">Mostrar</label>
+            <select id="busqueda-por-pagina" [value]="porPagina()" (change)="cambiarPorPagina($any($event.target).value)">
+              @for (o of opcionesPorPagina; track o) {
+                <option [value]="o" [selected]="o === porPagina()">{{ o }}</option>
+              }
+            </select>
+          </div>
+          <ng-container *ngIf="modo() === 'lista' && totalPaginas() > 1">
             <ng-container [ngTemplateOutlet]="paginador" />
-          }
+          </ng-container>
           <div class="vista-toggle" role="group" aria-label="Ver resultados como">
             <button type="button" [attr.aria-pressed]="modo() === 'lista'" (click)="modo.set('lista')">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -162,11 +188,9 @@
               <app-alojamiento-card [alojamiento]="alojamiento" />
             }
           </div>
-          @if (totalPaginas() > 1) {
-            <div class="paginador-pie">
-              <ng-container [ngTemplateOutlet]="paginador" />
-            </div>
-          }
+          <div *ngIf="totalPaginas() > 1" class="paginador-pie">
+            <ng-container [ngTemplateOutlet]="paginador" />
+          </div>
         } @else {
           <!-- El mapa (y Leaflet) se descarga recien la primera vez que se elige. -->
           @defer (on immediate) {

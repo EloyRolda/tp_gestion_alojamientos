@@ -81,6 +81,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
     }
 
+    /// Excepcion de SCRUM-90: limite de 10 consultas por minuto por IP
+    @ExceptionHandler(DemasiadasConsultasException.class)
+    public ResponseEntity<?> manejarDemasiadasConsultas(DemasiadasConsultasException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(e.getMessage());
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<?> manejarCredencialesInvalidas(BadCredentialsException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario o contrasenia invalidos.");
