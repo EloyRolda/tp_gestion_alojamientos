@@ -72,6 +72,15 @@ export class AuthService {
     );
   }
 
+  /// Inicia sesion usando el token de Google verificado por el backend
+  loginConGoogle(credential: string): Observable<void> {
+    return this.http.post<LoginResponse>(`${API_BASE_URL}/auth/google`, { credential }).pipe(
+      tap((res) => this.guardarSesion(res.token)),
+      switchMap(() => this.cargarPerfil()),
+      map(() => void 0),
+    );
+  }
+
   registrar(dto: UsuarioRegistro): Observable<string> {
     return this.http.post(`${API_BASE_URL}/Usuario/registrar`, dto, { responseType: 'text' });
   }
@@ -198,7 +207,7 @@ function leerClaims(token: string): ClaimsToken | null {
   }
 }
 
-/// Momento (en ms) en que vence el JWT, segun su claim "exp".
+/// Momento (en ms) en que vence el JWT, segun su claim "exp"
 function vencimientoMs(token: string): number | null {
   const exp = leerClaims(token)?.exp;
   return typeof exp === 'number' ? exp * 1000 : null;

@@ -71,6 +71,9 @@
         <div class="field">
           <label for="telefono">Teléfono</label>
           <input id="telefono" autocomplete="tel" type="tel" required [ngModel]="form().telefono" (ngModelChange)="actualizarCampo('telefono', $event)" name="telefono" [attr.aria-invalid]="errores()['telefono'] ? true : null" [attr.aria-describedby]="errores()['telefono'] ? 'telefono-error' : null" />
+          @if (telefonoPendiente()) {
+            <small class="text-muted">Completá tu teléfono</small>
+          }
           <app-error-campo campo="telefono" [mensaje]="errores()['telefono']" />
         </div>
         <div class="field">

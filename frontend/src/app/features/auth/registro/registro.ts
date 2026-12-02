@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AvisoService } from '../../../core/services/aviso.service';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { TipoUsuario, UsuarioRegistro } from '../../../core/models/usuario.model';
 import { ErroresCampo, enfocarPrimerError, erroresDelBackend, hayErrores, sinError, validar, CAMPOS_CUENTA, reglasCuenta } from '../../../core/utils/validacion.util';
 import { ErrorCampo } from '../../../shared/error-campo/error-campo';
+import { BotonGoogle } from '../../../shared/boton-google/boton-google';
 
 const FORM_VACIO: UsuarioRegistro = {
   nombre: '',
@@ -23,13 +24,14 @@ const FORM_VACIO: UsuarioRegistro = {
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [FormsModule, RouterLink, ErrorCampo],
+  imports: [FormsModule, RouterLink, ErrorCampo, BotonGoogle],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
 })
 export class Registro {
   private readonly auth = inject(AuthService);
   private readonly aviso = inject(AvisoService);
+  private readonly router = inject(Router);
 
   readonly form = signal<UsuarioRegistro>({ ...FORM_VACIO });
   readonly enviando = signal(false);
@@ -102,4 +104,10 @@ export class Registro {
     { valor: 'CLIENTE', etiqueta: 'Cliente (quiero reservar alojamientos)' },
     { valor: 'ANFITRION', etiqueta: 'Anfitrión (quiero publicar alojamientos)' },
   ];
+
+  /// Con Google la cuenta queda creada y verificada en el momento: va directo al inicio
+  alIngresarConGoogle(): void {
+    this.aviso.mostrar('¡Te damos la bienvenida!', ['Entraste con tu cuenta de Google.']);
+    this.router.navigateByUrl('/');
+  }
 }

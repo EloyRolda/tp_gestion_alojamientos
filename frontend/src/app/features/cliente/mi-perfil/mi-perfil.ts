@@ -53,6 +53,8 @@ export class MiPerfil {
 
   readonly form = signal<FormPerfil>({ ...FORM_VACIO });
   readonly cargando = signal(true);
+  /// Las cuentas creadas con Google arrancan con un telefono provisorio sin-tel-
+  readonly telefonoPendiente = signal(false);
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
   /// Error de cada campo, debajo del campo (ver validacion.util.ts).
@@ -77,12 +79,14 @@ export class MiPerfil {
   constructor() {
     this.auth.refrescarPerfil().subscribe({
       next: (u) => {
+        const provisorio = u.telefono?.startsWith('sin-tel-') ?? false;
+        this.telefonoPendiente.set(provisorio);
         this.form.set({
           nombre: u.nombre,
           apellido: u.apellido,
           usuarioLogin: u.usuarioLogin,
           email: u.email,
-          telefono: u.telefono,
+          telefono: provisorio ? '' : u.telefono,
           password: '',
         });
         this.aliasCobroActual.set(u.aliasCobro);
@@ -180,6 +184,7 @@ export class MiPerfil {
       next: () => {
         this.guardando.set(false);
         this.exito.set(true);
+        this.telefonoPendiente.set(false);
         this.aviso.mostrar('Cambios guardados');
         this.actualizarCampo('password', '');
         this.repetirPassword.set('');

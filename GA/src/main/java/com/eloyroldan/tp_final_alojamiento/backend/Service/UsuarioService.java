@@ -7,6 +7,7 @@ import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MotivoReporteDTO
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.UsuarioResponseDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.MOTIVOREPORTE;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.TIPOUSUARIO;
+import com.eloyroldan.tp_final_alojamiento.backend.Exception.CuentaSuspendidaException;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.IdNoEncontradoException;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.ParametroInvalidoException;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.RecursoDuplicadoException;
@@ -30,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -179,6 +181,90 @@ public class UsuarioService {
         }
     }
 
+    //---------------------------------------- GOOGLE AUTH ----------------------------------------
+
+    /// Entra o crea la cuenta con lo que ya verifico Google. Una cuenta nueva queda
+    /// como cliente verificado, con una contrasena al azar que nadie conoce
+    @Transactional
+    public Usuario ingresarConGoogle(GoogleAuthService.CuentaGoogle cuenta) {
+        Optional<Usuario> usuarioOpt = usuarioRepository.findByEmail(cuenta.email().toLowerCase());
+        if (usuarioOpt.isPresent()) {
+            Usuario usuario = usuarioOpt.get();
+            if (Boolean.FALSE.equals(usuario.getActivo())) {
+                throw new CuentaSuspendidaException(mensajeSuspension(usuario));
+            }
+            if (!Boolean.TRUE.equals(usuario.getEmailVerificado())) {
+                usuario.setEmailVerificado(true);
+                usuarioRepository.save(usuario);
+            }
+            return usuario;
+        }
+
+        String nombre = cuenta.nombre() != null && !cuenta.nombre().isBlank() ? cuenta.nombre().trim() : "Usuario";
+        if (nombre.length() > 50) {
+            nombre = nombre.substring(0, 50);
+        }
+
+        String apellido = cuenta.apellido() != null && !cuenta.apellido().isBlank() ? cuenta.apellido().trim() : "-";
+        if (apellido.length() > 50) {
+            apellido = apellido.substring(0, 50);
+        }
+
+        String baseLogin = cuenta.email().split("@")[0].toLowerCase().replaceAll("[^a-z0-9._]", "");
+        if (baseLogin.length() < 3) {
+            baseLogin = "usuario";
+        }
+        if (baseLogin.length() > 40) {
+            baseLogin = baseLogin.substring(0, 40);
+        }
+
+        String usuarioLogin = baseLogin;
+        int intento = 2;
+        while (usuarioRepository.existsByUsuarioLogin(usuarioLogin)) {
+            String sufijo = String.valueOf(intento);
+            int maxBase = Math.max(1, 40 - sufijo.length());
+            String recortado = baseLogin.length() > maxBase ? baseLogin.substring(0, maxBase) : baseLogin;
+            usuarioLogin = recortado + sufijo;
+            intento++;
+        }
+
+        String rawPassword = UUID.randomUUID().toString() + UUID.randomUUID().toString();
+        String encodedPassword = passwordEncoder.encode(rawPassword);
+
+        String subTel = cuenta.sub() != null ? cuenta.sub() : UUID.randomUUID().toString();
+        // La columna admite 30 caracteres y el prefijo ocupa 8
+        if (subTel.length() > 22) {
+            subTel = subTel.substring(0, 22);
+        }
+        String telefono = "sin-tel-" + subTel;
+
+        Usuario nuevo = new Usuario();
+        nuevo.setNombre(nombre);
+        nuevo.setApellido(apellido);
+        nuevo.setUsuarioLogin(usuarioLogin);
+        nuevo.setEmail(cuenta.email().toLowerCase());
+        nuevo.setPassword(encodedPassword);
+        nuevo.setTelefono(telefono);
+        nuevo.setActivo(true);
+        nuevo.setEmailVerificado(true);
+        nuevo.setTipo(TIPOUSUARIO.CLIENTE);
+        nuevo.setFechaRegistro(LocalDateTime.now());
+
+        return usuarioRepository.save(nuevo);
+    }
+
+    private String mensajeSuspension(Usuario usuario) {
+        String mensaje = "Tu cuenta está suspendida.";
+        if (usuario.getMotivoSuspension() != null) {
+            String etiqueta = MotivoReporteDTO.desde(usuario.getMotivoSuspension()).getEtiqueta();
+            mensaje = "Tu cuenta está suspendida: " + etiqueta + ".";
+            if (usuario.getDetalleSuspension() != null && !usuario.getDetalleSuspension().isBlank()) {
+                mensaje += " Detalle: " + usuario.getDetalleSuspension();
+            }
+        }
+        return mensaje;
+    }
+
     //---------------------------------------- MODIFICAR ----------------------------------------
 
     /// El propio usuario actualiza su perfil. No puede tocar su propio "activo"
@@ -318,16 +404,7 @@ public class UsuarioService {
             return Optional.empty();
         }
 
-        String mensaje = "Tu cuenta está suspendida.";
-        if (usuario.getMotivoSuspension() != null) {
-            String etiqueta = MotivoReporteDTO.desde(usuario.getMotivoSuspension()).getEtiqueta();
-            mensaje = "Tu cuenta está suspendida: " + etiqueta + ".";
-            if (usuario.getDetalleSuspension() != null && !usuario.getDetalleSuspension().isBlank()) {
-                mensaje += " Detalle: " + usuario.getDetalleSuspension();
-            }
-        }
-
-        return Optional.of(mensaje);
+        return Optional.of(mensajeSuspension(usuario));
     }
 
     //---------------------------------------- BORRAR (logico) ----------------------------------------

@@ -1,9 +1,12 @@
 package com.eloyroldan.tp_final_alojamiento.backend.RestController;
 
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.LoginDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.LoginGoogleDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.LoginResponse;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ReenviarVerificacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.CuentaSuspendidaException;
+import com.eloyroldan.tp_final_alojamiento.backend.Model.Usuario;
+import com.eloyroldan.tp_final_alojamiento.backend.Service.GoogleAuthService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.JwtService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.UsuarioService;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.VerificacionService;
@@ -35,6 +38,7 @@ public class AuthController {
     private final UserDetailsService userDetailsService;
     private final VerificacionService verificacionService;
     private final UsuarioService usuarioService;
+    private final GoogleAuthService googleAuthService;
 
     /// El identificador puede ser email, usuario_login o telefono. Si el usuario
     /// no verifico su correo, CustomUserDetailsService corta ahi mismo con
@@ -55,6 +59,16 @@ public class AuthController {
         }
 
         UserDetails user = userDetailsService.loadUserByUsername(request.getIdentificador());
+        String token = jwtService.generateToken(user);
+        return ResponseEntity.ok(new LoginResponse(token));
+    }
+
+    /// Inicia sesion o registra un usuario usando Google Identity Services
+    @PostMapping("/google")
+    public ResponseEntity<LoginResponse> google(@Valid @RequestBody LoginGoogleDTO dto) {
+        GoogleAuthService.CuentaGoogle cuenta = googleAuthService.verificar(dto.getCredential());
+        Usuario usuario = usuarioService.ingresarConGoogle(cuenta);
+        UserDetails user = userDetailsService.loadUserByUsername(usuario.getEmail());
         String token = jwtService.generateToken(user);
         return ResponseEntity.ok(new LoginResponse(token));
     }

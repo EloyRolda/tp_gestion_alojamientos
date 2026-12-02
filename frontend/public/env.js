@@ -6,5 +6,7 @@
 ///   (cuenta de MercadoPago de desarrollo), para que los carteles lo avisen.
 window.__ALOJAME_CONFIG__ = {
   apiUrl: 'http://localhost:8081',
-  pagosSimulados: true
+  pagosSimulados: true,
+  // Inicio de sesion con Google. Vacio = boton oculto y endpoint deshabilitado
+  googleClientId: ''
 };

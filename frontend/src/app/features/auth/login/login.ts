@@ -5,13 +5,14 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ErroresCampo, enfocarPrimerError, erroresDelBackend, hayErrores, validar, reglas } from '../../../core/utils/validacion.util';
 import { ErrorCampo } from '../../../shared/error-campo/error-campo';
 import { AvisoService } from '../../../core/services/aviso.service';
+import { BotonGoogle } from '../../../shared/boton-google/boton-google';
 
 /// SCRUM-27 / RF03. "returnUrl" llega bindeado de la query string cuando
 /// authGuard/roleGuard redirigen aca (ver app.config.ts, withComponentInputBinding).
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, RouterLink, ErrorCampo],
+  imports: [FormsModule, RouterLink, ErrorCampo, BotonGoogle],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -62,5 +63,11 @@ export class Login {
         this.error.set(general);
       },
     });
+  }
+
+  /// Google ya dejo la sesion guardada: sigue igual que el login normal
+  alIngresarConGoogle(): void {
+    this.aviso.mostrar('¡Hola de nuevo!', ['Ingresaste con tu cuenta de Google.']);
+    this.router.navigateByUrl(this.destinoSeguro());
   }
 }
