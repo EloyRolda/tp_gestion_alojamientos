@@ -5,6 +5,8 @@
 -- datos_demo_mar_del_plata.sql): todos los usuarios de la
 -- demo (emails terminados en .mdp.alojame@gmail.com), sus alojamientos, direcciones,
 -- galerias, imagenes, servicios asignados, reservas, pagos y resenas.
+-- Ahora tambien borra lo de la ampliacion: favoritos, reportes, mensajes y
+-- notificaciones de la demo
 -- Tambien borra las reservas que OTROS usuarios hayan hecho sobre esos
 -- alojamientos. No toca los tipos de alojamiento ni los servicios del
 -- catalogo (pueden seguir sirviendo), ni a ningun otro usuario.
@@ -12,6 +14,7 @@
 -- Uso: mysql -u alojame -p alojame < borrar_datos_demo_mar_del_plata.sql
 -- =====================================================================
 
+SET NAMES utf8mb4;
 START TRANSACTION;
 
 CREATE TEMPORARY TABLE tmp_usuarios AS
@@ -22,6 +25,15 @@ CREATE TEMPORARY TABLE tmp_reservas AS
   SELECT id_reserva FROM reserva
   WHERE id_cliente IN (SELECT id_usuario FROM tmp_usuarios)
      OR id_alojamiento IN (SELECT id_alojamiento FROM tmp_alojamientos);
+
+-- Borrado de las tablas nuevas antes de borrar usuarios y alojamientos
+DELETE FROM notificacion WHERE id_destinatario IN (SELECT id_usuario FROM tmp_usuarios);
+DELETE FROM mensaje WHERE id_reserva IN (SELECT id_reserva FROM tmp_reservas);
+DELETE FROM favorito WHERE id_usuario IN (SELECT id_usuario FROM tmp_usuarios)
+   OR id_alojamiento IN (SELECT id_alojamiento FROM tmp_alojamientos);
+DELETE FROM reporte WHERE id_autor IN (SELECT id_usuario FROM tmp_usuarios)
+   OR (tipo = 'usuario' AND id_objetivo IN (SELECT id_usuario FROM tmp_usuarios))
+   OR (tipo = 'alojamiento' AND id_objetivo IN (SELECT id_alojamiento FROM tmp_alojamientos));
 
 DELETE FROM review WHERE id_reserva IN (SELECT id_reserva FROM tmp_reservas);
 DELETE FROM pago WHERE id_reserva IN (SELECT id_reserva FROM tmp_reservas);
