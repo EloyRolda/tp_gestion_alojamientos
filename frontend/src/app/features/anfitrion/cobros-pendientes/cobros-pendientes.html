@@ -28,6 +28,7 @@
             <th>Alojamiento</th>
             <th>Fin de estadía</th>
             <th>Monto a cobrar</th>
+            <th><span class="visually-hidden">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
@@ -36,6 +37,7 @@
               <td data-label="Alojamiento">{{ c.tituloAlojamiento }}</td>
               <td data-label="Fin de estadía">{{ c.fechaFinEstadia | date: 'dd/MM/yyyy' }}</td>
               <td data-label="Monto a cobrar">${{ c.montoAcobrar | number }}</td>
+              <td class="tabla__acciones"><a [routerLink]="['/anfitrion/reservas', c.idReserva]" class="btn">Ver reserva</a></td>
             </tr>
           }
         </tbody>

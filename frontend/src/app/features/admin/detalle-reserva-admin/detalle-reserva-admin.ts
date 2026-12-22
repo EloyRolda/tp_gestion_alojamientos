@@ -25,6 +25,7 @@ const MONTO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 /// como admin: cancelar (regla automatica segun quien cancela) o reembolso
 /// manual a medida (POST /Pago/reembolso-admin, que cancela la reserva con
 /// el split que indique el admin -- no entra en las 3 reglas automaticas).
+import { ETIQUETA_MOTIVO_CANCELACION } from '../../../core/models/pago.model';
 @Component({
   selector: 'app-detalle-reserva-admin',
   standalone: true,
@@ -33,6 +34,9 @@ const MONTO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
   styleUrl: './detalle-reserva-admin.css',
 })
 export class DetalleReservaAdmin {
+  /// Motivo de cancelacion en palabras
+  protected readonly etiquetaMotivo = ETIQUETA_MOTIVO_CANCELACION;
+
   readonly id = input.required<string>();
 
   private readonly reservaService = inject(ReservaService);

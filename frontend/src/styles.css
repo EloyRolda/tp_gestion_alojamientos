@@ -1023,8 +1023,24 @@ html:has(dialog.visor[open]) {
     align-items: start;
   }
 
+  /* Los paneles laterales arrancan a la altura de la tabla: el buscador y el
+     paginador ocupan las dos primeras filas solo en la columna de la lista */
+  .catalogo {
+    row-gap: var(--space-3);
+  }
+
+  .catalogo__lista {
+    display: contents;
+  }
+
+  .catalogo__lista > * {
+    grid-column: 1;
+  }
+
   .catalogo__lateral {
     order: 0;
+    grid-column: 2;
+    grid-row: 3;
   }
 
   .catalogo__lateral .form-grid {

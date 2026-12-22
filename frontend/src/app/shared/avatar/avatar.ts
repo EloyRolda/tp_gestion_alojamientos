@@ -35,7 +35,7 @@ import { Component, computed, input } from '@angular/core';
       justify-content: center;
       border-radius: 50%;
       background: var(--color-dorado-suave);
-      color: #ffffff;
+      color: var(--color-ink);
       font-weight: 600;
       line-height: 1;
     }

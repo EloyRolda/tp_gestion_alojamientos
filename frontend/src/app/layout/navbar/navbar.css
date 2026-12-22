@@ -314,4 +314,57 @@
   .perfil__boton {
     width: 96px;
   }
+
+  /* La campana y los botones de acceso se alinean con el buscador, no con
+     el centro de Kaza (que cuelga por debajo del encabezado) */
+  .perfil app-campana,
+  .perfil__acceso {
+    align-self: flex-start;
+    margin-top: 9px;
+  }
+}
+
+
+/* Acceso visible para el visitante: en el celular queda solo dentro del menu */
+.perfil__acceso {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.perfil__ingresar,
+.perfil__registrarse {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  padding: 0 var(--space-3);
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.perfil__ingresar {
+  color: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.perfil__ingresar:hover {
+  border-color: var(--color-dorado);
+  color: var(--color-dorado);
+}
+
+.perfil__registrarse {
+  background: var(--color-dorado);
+  color: var(--color-ink);
+}
+
+.perfil__registrarse:hover {
+  background: var(--color-surface);
+}
+
+@media (min-width: 1024px) {
+  .perfil__acceso {
+    display: flex;
+  }
 }

@@ -26,6 +26,11 @@
     <div class="perfil">
       @if (estaLogueado()) {
         <app-campana />
+      } @else {
+        <div class="perfil__acceso">
+          <a routerLink="/login" class="perfil__ingresar">Ingresar</a>
+          <a routerLink="/registro" class="perfil__registrarse">Crear cuenta</a>
+        </div>
       }
 
       <button
@@ -38,15 +43,7 @@
         aria-haspopup="true"
         [attr.aria-label]="etiquetaAvatar()"
       >
-        @if (usuario()?.fotoUrl) {
-          <app-avatar
-            [fotoUrl]="usuario()!.fotoUrl"
-            [nombre]="usuario()!.nombre + ' ' + usuario()!.apellido"
-            [tamanio]="44"
-          />
-        } @else {
-          <app-kaza variante="avatar" />
-        }
+        <app-kaza variante="avatar" [foto]="usuario()?.fotoUrl" />
       </button>
 
       @if (menuAbierto()) {

@@ -61,7 +61,7 @@
             <dd><app-estado [valor]="r.pago.estado" /></dd>
             @if (r.pago.motivoCancelacion) {
               <dt>Motivo de cancelación</dt>
-              <dd>{{ r.pago.motivoCancelacion }}</dd>
+              <dd>{{ etiquetaMotivo[r.pago.motivoCancelacion] }}</dd>
             }
             @if (r.pago.montoReembolsadoCliente != null) {
               <dt>Reembolsado al cliente</dt>

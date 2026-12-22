@@ -11,10 +11,11 @@ import { Paginador } from '../../../shared/paginador/paginador';
 /// SCRUM-40 / RF33. Reservas ya pagadas por el cliente que todavia esperan
 /// liquidarse -- se liquidan (Payout real) recien cuando el anfitrion marca
 /// la reserva como FINALIZADA (ver SCRUM-39).
+import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-cobros-pendientes',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, Esqueleto, Vacio, Paginador],
+  imports: [DatePipe, DecimalPipe, RouterLink, Esqueleto, Vacio, Paginador],
   templateUrl: './cobros-pendientes.html',
   styleUrl: './cobros-pendientes.css',
 })

@@ -1,0 +1,13 @@
+
+
+/* Motivo y detalle en lineas separadas: antes se leian pegados */
+.detalle {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.detalle--motivo {
+  color: var(--color-text);
+  font-weight: 600;
+}

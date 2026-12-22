@@ -18,6 +18,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 ///     color que el avatar (amarillo + negro).
 ///
 /// El tamaño lo decide quien la usa (ancho del host); el alto sale solo.
+let contadorRecortes = 0;
+
 @Component({
   selector: 'app-kaza',
   standalone: true,
@@ -67,6 +69,27 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       }
       @case ('avatar') {
         <svg viewBox="0 -14 256 247" focusable="false">
+          @if (foto()) {
+            <!-- Con foto: la foto ocupa la cara y se mantienen el aro y el techo -->
+            <defs>
+              <clipPath [attr.id]="idRecorte">
+                <path [attr.d]="cara" />
+              </clipPath>
+            </defs>
+            <g class="kaza__cara">
+              <path [attr.d]="cara" fill="var(--color-dorado)" />
+              <image
+                [attr.href]="foto()"
+                x="40"
+                y="50"
+                width="190"
+                height="190"
+                preserveAspectRatio="xMidYMid slice"
+                [attr.clip-path]="'url(#' + idRecorte + ')'"
+              />
+              <path [attr.d]="aro" fill="var(--color-dorado)" fill-rule="evenodd" />
+            </g>
+          } @else {
           <g class="kaza__cara">
             <path [attr.d]="cara" fill="var(--color-dorado)" />
             <g fill="var(--color-ink)">
@@ -76,6 +99,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
               <path [attr.d]="sonrisa" />
             </g>
           </g>
+          }
           <path class="kaza__techo" [attr.d]="techo" fill="var(--color-dorado)" />
         </svg>
       }
@@ -113,6 +137,11 @@ export class Kaza {
   readonly sobre = input<'oscuro' | 'claro'>('claro');
   /// Solo para la version maciza: color de los ojos y la sonrisa (el del fondo).
   readonly fondo = input<string>('var(--color-surface)');
+  /// Solo para el avatar: foto de perfil que reemplaza la cara (se recorta con su forma)
+  readonly foto = input<string | null | undefined>(null);
+
+  /// Id unico del recorte, para que dos avatares en la misma pagina no se pisen
+  protected readonly idRecorte = 'kaza-recorte-' + ++contadorRecortes;
 
   protected readonly color = computed(() =>
     this.sobre() === 'oscuro' ? 'var(--kaza-sobre-oscuro)' : 'var(--kaza-sobre-claro)',
