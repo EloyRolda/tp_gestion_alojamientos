@@ -170,6 +170,8 @@ public class SecurityConfig {
                         .requestMatchers("/Notificacion/**").authenticated()
 
                         // ── MENSAJE ─────────────────────────────────────────
+                        // La moderacion lee la conversacion en solo lectura (SCRUM-98)
+                        .requestMatchers(HttpMethod.GET, "/Mensaje/reserva/*/moderacion").hasRole("ADMIN")
                         .requestMatchers("/Mensaje/**").hasAnyRole("CLIENTE", "ANFITRION")
 
                         // ── REPORTE ──────────────────────────────────────────

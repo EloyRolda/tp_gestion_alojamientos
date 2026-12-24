@@ -26,10 +26,11 @@ const MONTO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 /// manual a medida (POST /Pago/reembolso-admin, que cancela la reserva con
 /// el split que indique el admin -- no entra en las 3 reglas automaticas).
 import { ETIQUETA_MOTIVO_CANCELACION } from '../../../core/models/pago.model';
+import { ConversacionModeracionComponent } from '../../../shared/conversacion-moderacion/conversacion-moderacion';
 @Component({
   selector: 'app-detalle-reserva-admin',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, ErrorCampo],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, ErrorCampo, ConversacionModeracionComponent],
   templateUrl: './detalle-reserva-admin.html',
   styleUrl: './detalle-reserva-admin.css',
 })

@@ -5,6 +5,7 @@ package com.eloyroldan.tp_final_alojamiento.backend.RestController;
 
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.MensajeRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionModeracionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MensajeDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ResumenConversacionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Service.MensajeService;
@@ -35,6 +36,13 @@ public class MensajeController {
     public ConversacionDTO conversacion(@PathVariable Long idReserva,
                                         Authentication auth) {
         return mensajeService.conversacion(idReserva, usuarioService.obtenerPorIdentificador(auth.getName()).getId());
+    }
+
+    /// Solo administradores: la conversacion en solo lectura, para moderar un conflicto
+    @GetMapping("/reserva/{idReserva}/moderacion")
+    public ConversacionModeracionDTO conversacionParaModeracion(@PathVariable Long idReserva,
+                                                                Authentication auth) {
+        return mensajeService.conversacionParaModeracion(idReserva, usuarioService.obtenerPorIdentificador(auth.getName()).getId());
     }
 
     @PostMapping("/reserva/{idReserva}")

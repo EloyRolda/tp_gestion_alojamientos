@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ErroresCampo, enfocarPrimerError, erroresDelBackend, hayErrores, validar, reglas } from '../../../core/utils/validacion.util';
 import { ErrorCampo } from '../../../shared/error-campo/error-campo';
 import { AvisoService } from '../../../core/services/aviso.service';
+import { CuentaSuspendidaService } from '../../../core/services/cuenta-suspendida.service';
 import { BotonGoogle } from '../../../shared/boton-google/boton-google';
 
 /// SCRUM-27 / RF03. "returnUrl" llega bindeado de la query string cuando
@@ -21,6 +22,7 @@ export class Login {
 
   private readonly auth = inject(AuthService);
   private readonly aviso = inject(AvisoService);
+  private readonly suspendida = inject(CuentaSuspendidaService);
   private readonly router = inject(Router);
 
   readonly identificador = signal('');
@@ -57,6 +59,11 @@ export class Login {
       },
       error: (err) => {
         this.enviando.set(false);
+        // Cuenta suspendida: lo explica Kaza en una carta, no un error rojo
+        if (this.suspendida.explicarSiCorresponde(err)) {
+          this.errores.set({});
+          return;
+        }
         // "Usuario o contraseña incorrectos" no es de un campo en particular: va abajo.
         const { porCampo, general } = erroresDelBackend(err, { identificador: 'identificador', password: 'password' });
         this.errores.set(porCampo);

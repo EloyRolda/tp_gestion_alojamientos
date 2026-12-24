@@ -1,4 +1,7 @@
-.card {
+.card,
+app-conversacion-moderacion {
+  display: block;
+  width: 100%;
   max-width: 640px;
   margin-inline: auto;
 }

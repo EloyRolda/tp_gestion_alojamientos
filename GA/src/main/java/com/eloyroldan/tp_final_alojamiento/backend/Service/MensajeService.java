@@ -4,6 +4,7 @@
 package com.eloyroldan.tp_final_alojamiento.backend.Service;
 
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ConversacionModeracionDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MensajeDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ParticipantesReservaDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ResumenConversacionDTO;
@@ -33,6 +34,7 @@ public class MensajeService {
     private final ReservaService reservaService;
     private final UsuarioService usuarioService;
     private final ApplicationEventPublisher publicador;
+    private final AccesoConversacionService accesoConversacionService;
 
     public ConversacionDTO conversacion(Long idReserva, Long idUsuario) {
         ParticipantesReservaDTO p = reservaService.participantes(idReserva);
@@ -61,6 +63,29 @@ public class MensajeService {
                 p.estado(),
                 puedeEscribir,
                 mensajesDTO
+        );
+    }
+
+    /// Conversacion en solo lectura para la moderacion. No marca nada como leido
+    /// para cliente ni anfitrion, y cada acceso queda registrado
+    public ConversacionModeracionDTO conversacionParaModeracion(Long idReserva, Long idAdmin) {
+        ParticipantesReservaDTO p = reservaService.participantes(idReserva);
+        accesoConversacionService.registrar(idAdmin, idReserva);
+
+        // "propio" marca los mensajes del cliente; el front ubica a cada uno de su lado
+        List<MensajeDTO> mensajes = mensajeRepository.findConversacion(idReserva).stream()
+                .map(m -> toMensajeDTO(m, p.idCliente()))
+                .toList();
+
+        return new ConversacionModeracionDTO(
+                p.idReserva(),
+                p.tituloAlojamiento(),
+                p.estado(),
+                p.idCliente(),
+                p.nombreCliente(),
+                p.idAnfitrion(),
+                p.nombreAnfitrion(),
+                mensajes
         );
     }
 

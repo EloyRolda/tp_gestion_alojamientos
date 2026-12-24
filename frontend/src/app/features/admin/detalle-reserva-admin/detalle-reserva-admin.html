@@ -99,6 +99,8 @@
       }
     </article>
 
+    <app-conversacion-moderacion [idReserva]="r.idReserva" />
+
     @if (puedeReembolsar(r)) {
       <section class="stack card">
         <h2>Reembolso manual</h2>

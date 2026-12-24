@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, inject, output, signal } from '@a
 import { HttpErrorResponse } from '@angular/common/http';
 import { GOOGLE_CLIENT_ID } from '../../core/config/api.config';
 import { AuthService } from '../../core/services/auth.service';
+import { CuentaSuspendidaService } from '../../core/services/cuenta-suspendida.service';
 import { extraerMensajeError } from '../../core/utils/http-error.util';
 import { ErrorCampo } from '../error-campo/error-campo';
 
@@ -45,6 +46,7 @@ import { ErrorCampo } from '../error-campo/error-campo';
 })
 export class BotonGoogle implements AfterViewInit {
   private readonly auth = inject(AuthService);
+  private readonly suspendida = inject(CuentaSuspendidaService);
   private readonly host = inject(ElementRef);
 
   /// Se emite cuando el backend creo la sesion correctamente
@@ -111,7 +113,11 @@ export class BotonGoogle implements AfterViewInit {
 
     this.auth.loginConGoogle(respuesta.credential).subscribe({
       next: () => this.ingreso.emit(),
-      error: (err: HttpErrorResponse) => this.error.set(extraerMensajeError(err)),
+      error: (err: HttpErrorResponse) => {
+        // Cuenta suspendida: la carta de Kaza lo explica, no hace falta el error debajo
+        if (this.suspendida.explicarSiCorresponde(err)) return;
+        this.error.set(extraerMensajeError(err));
+      },
     });
   }
 }

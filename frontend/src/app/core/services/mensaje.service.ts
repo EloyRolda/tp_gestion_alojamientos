@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../config/api.config';
-import { Conversacion, Mensaje, ResumenConversacion } from '../models/mensaje.model';
+import { Conversacion, ConversacionModeracion, Mensaje, ResumenConversacion } from '../models/mensaje.model';
 
 /// Servicio para la conversación de una reserva (SCRUM-86/RF43).
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,11 @@ export class MensajeService {
 
   misConversaciones(): Observable<ResumenConversacion[]> {
     return this.http.get<ResumenConversacion[]>(`${this.base}/conversaciones`);
+  }
+
+  /// Solo administradores: lectura de la conversacion para moderar (queda registrado)
+  conversacionModeracion(idReserva: number): Observable<ConversacionModeracion> {
+    return this.http.get<ConversacionModeracion>(`${this.base}/reserva/${idReserva}/moderacion`);
   }
 
   conversacion(idReserva: number): Observable<Conversacion> {

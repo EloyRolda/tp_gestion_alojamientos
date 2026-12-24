@@ -30,3 +30,15 @@ export interface ResumenConversacion {
   fechaUltimo: string;
   sinLeer: number;
 }
+
+/// Conversacion vista por la moderacion: "propio" marca los mensajes del cliente
+export interface ConversacionModeracion {
+  idReserva: number;
+  tituloAlojamiento: string;
+  estadoReserva: EstadoReserva;
+  idCliente: number;
+  nombreCliente: string;
+  idAnfitrion: number;
+  nombreAnfitrion: string;
+  mensajes: Mensaje[];
+}
