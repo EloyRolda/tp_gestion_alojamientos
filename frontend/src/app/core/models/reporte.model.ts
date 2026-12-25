@@ -91,3 +91,9 @@ export interface ReporteDetalle {
   alojamiento: AlojamientoReportado | null;
   reservas: ReservaCompartida[];
 }
+
+/// Espejo de ReportesUsuarioDTO: lo que hizo y lo que recibio una persona (SCRUM-101)
+export interface ReportesUsuario {
+  hechos: ReporteAdmin[];
+  recibidos: ReporteAdmin[];
+}

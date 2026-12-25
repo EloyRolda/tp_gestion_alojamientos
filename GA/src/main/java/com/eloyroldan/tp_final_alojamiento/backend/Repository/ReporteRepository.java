@@ -35,4 +35,22 @@ public interface ReporteRepository extends JpaRepository<Reporte, Long> {
     /// la moderacion oculta un alojamiento o desactiva una cuenta.
     List<Reporte> findByTipoAndIdObjetivoAndEstado(TIPOREPORTE tipo, Long idObjetivo,
                                                    ESTADOREPORTE estado);
+
+    /// Reportes que hizo un usuario, para su ficha (SCRUM-101)
+    @Query("""
+            select r from Reporte r
+            join fetch r.autor
+            where r.autor.id = :idUsuario
+            order by r.fechaCreacion desc
+            """)
+    List<Reporte> findHechosPor(@Param("idUsuario") Long idUsuario);
+
+    /// Reportes recibidos por una persona, para su ficha (SCRUM-101)
+    @Query("""
+            select r from Reporte r
+            join fetch r.autor
+            where r.tipo = :tipo and r.idObjetivo = :idObjetivo
+            order by r.fechaCreacion desc
+            """)
+    List<Reporte> findRecibidos(@Param("tipo") TIPOREPORTE tipo, @Param("idObjetivo") Long idObjetivo);
 }

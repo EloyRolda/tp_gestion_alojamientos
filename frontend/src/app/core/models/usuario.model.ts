@@ -15,6 +15,10 @@ export interface Usuario {
   fechaRegistro: string;
   tipo: TipoUsuario;
   fotoUrl?: string | null;
+  /// Suspension vigente (null con la cuenta activa): etiqueta del motivo, detalle y fecha
+  motivoSuspension?: string | null;
+  detalleSuspension?: string | null;
+  fechaSuspension?: string | null;
 }
 
 /// Espejo de UsuarioRegistroDTO.

@@ -1,4 +1,5 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { AuthService } from '../../../core/services/auth.service';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Usuario } from '../../../core/models/usuario.model';
@@ -7,6 +8,7 @@ import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { nombreTipoUsuario } from '../../../core/utils/tipo-usuario.util';
 import { Esqueleto } from '../../../shared/esqueleto/esqueleto';
 import { ActividadUsuario } from '../actividad-usuario/actividad-usuario';
+import { ModeracionUsuario } from '../moderacion-usuario/moderacion-usuario';
 
 /// Ficha de un usuario para el admin (/admin/usuarios/:id): quien es y toda su
 /// actividad (ActividadUsuario: numeros, alojamientos a su nombre y reservas,
@@ -15,7 +17,7 @@ import { ActividadUsuario } from '../actividad-usuario/actividad-usuario';
 @Component({
   selector: 'app-ficha-usuario',
   standalone: true,
-  imports: [DatePipe, RouterLink, Esqueleto, ActividadUsuario],
+  imports: [DatePipe, RouterLink, Esqueleto, ActividadUsuario, ModeracionUsuario],
   template: `
     <section class="stack">
       <a routerLink="/admin/usuarios" class="text-muted">&larr; Volver a gestión de usuarios</a>
@@ -38,6 +40,10 @@ import { ActividadUsuario } from '../actividad-usuario/actividad-usuario';
           </div>
           <a [routerLink]="['/admin/usuarios', u.id, 'editar']" class="btn">Editar datos</a>
         </header>
+
+        @if (u.id !== miId()) {
+          <app-moderacion-usuario [usuario]="u" (cambio)="recargar()" />
+        }
 
         <app-actividad-usuario [usuario]="u" />
       } @else {
@@ -75,8 +81,11 @@ import { ActividadUsuario } from '../actividad-usuario/actividad-usuario';
 })
 export class FichaUsuario {
   private readonly usuarioService = inject(UsuarioService);
+  private readonly auth = inject(AuthService);
 
   readonly id = input.required<string>();
+  /// La propia cuenta del administrador no se modera desde aca (se quedaria afuera)
+  protected readonly miId = computed(() => this.auth.usuario()?.id);
   readonly nombreTipo = nombreTipoUsuario;
   readonly usuario = signal<Usuario | null>(null);
   readonly cargando = signal(true);
@@ -88,19 +97,28 @@ export class FichaUsuario {
     effect(() => {
       const id = Number(this.id());
       if (!Number.isFinite(id)) return;
-      this.cargando.set(true);
-      this.error.set(null);
-      this.usuarioService.mostrar(id).subscribe({
-        next: (u) => {
-          this.usuario.set(u);
-          this.cargando.set(false);
-        },
-        error: (err) => {
-          this.usuario.set(null);
-          this.error.set(extraerMensajeError(err));
-          this.cargando.set(false);
-        },
-      });
+      this.cargar(id);
+    });
+  }
+
+  /// Despues de suspender o reactivar desde la seccion de moderacion
+  protected recargar(): void {
+    this.cargar(Number(this.id()));
+  }
+
+  private cargar(id: number): void {
+    this.cargando.set(true);
+    this.error.set(null);
+    this.usuarioService.mostrar(id).subscribe({
+      next: (u) => {
+        this.usuario.set(u);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.usuario.set(null);
+        this.error.set(extraerMensajeError(err));
+        this.cargando.set(false);
+      },
     });
   }
 }

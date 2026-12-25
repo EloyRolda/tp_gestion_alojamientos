@@ -1,0 +1,89 @@
+<section class="stack card moderacion" id="moderacion">
+  <div class="moderacion__encabezado">
+    <h2>Moderación</h2>
+    <div class="form-actions moderacion__acciones">
+      @if (usuario().activo) {
+        @if (usuario().tipo !== 'ADMIN') {
+          <button type="button" class="btn" (click)="advertir()" [disabled]="procesando()">Enviar advertencia</button>
+        }
+        <button type="button" class="btn btn--peligro" (click)="suspender()" [disabled]="procesando()">Suspender cuenta</button>
+      } @else {
+        <button type="button" class="btn btn--primario" (click)="reactivar()" [disabled]="procesando()">Reactivar cuenta</button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  }
+
+  @if (!usuario().activo) {
+    <div class="moderacion__suspension">
+      <strong>Cuenta suspendida</strong>
+      @if (usuario().motivoSuspension) {
+        <span>Motivo: {{ usuario().motivoSuspension }}</span>
+      }
+      @if (usuario().detalleSuspension) {
+        <span>Detalle: {{ usuario().detalleSuspension }}</span>
+      }
+      @if (usuario().fechaSuspension) {
+        <span class="text-muted">Desde el {{ usuario().fechaSuspension | date: 'dd/MM/yyyy HH:mm' }}</span>
+      }
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="text-muted">Cargando historial…</p>
+  } @else {
+    <div class="moderacion__bloque">
+      <h3>Advertencias ({{ advertencias().length }})</h3>
+      @if (advertencias().length === 0) {
+        <p class="text-muted">No recibió advertencias.</p>
+      } @else {
+        <ul class="moderacion__lista">
+          @for (a of advertencias(); track a.id) {
+            <li>
+              <strong>{{ a.etiquetaMotivo }}</strong>
+              @if (a.detalle) {
+                <span>{{ a.detalle }}</span>
+              }
+              <span class="text-muted">{{ a.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ a.nombreAdmin }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="moderacion__bloque">
+      <h3>Reportes recibidos ({{ recibidos().length }})</h3>
+      @if (recibidos().length === 0) {
+        <p class="text-muted">Nadie reportó a esta persona.</p>
+      } @else {
+        <ul class="moderacion__lista">
+          @for (r of recibidos(); track r.id) {
+            <li>
+              <a [routerLink]="['/admin/reportes', r.id]"><strong>{{ r.etiquetaMotivo ?? r.motivo }}</strong></a>
+              <span class="text-muted">{{ r.fechaCreacion | date: 'dd/MM/yyyy' }} · Reportó {{ r.nombreAutor }} · {{ etiquetaAccion(r) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="moderacion__bloque">
+      <h3>Reportes que hizo ({{ hechos().length }})</h3>
+      @if (hechos().length === 0) {
+        <p class="text-muted">No hizo reportes.</p>
+      } @else {
+        <ul class="moderacion__lista">
+          @for (r of hechos(); track r.id) {
+            <li>
+              <a [routerLink]="['/admin/reportes', r.id]"><strong>{{ r.etiquetaMotivo ?? r.motivo }}</strong></a>
+              <span class="text-muted">{{ r.fechaCreacion | date: 'dd/MM/yyyy' }} · Sobre {{ r.nombreObjetivo }} · {{ etiquetaAccion(r) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</section>

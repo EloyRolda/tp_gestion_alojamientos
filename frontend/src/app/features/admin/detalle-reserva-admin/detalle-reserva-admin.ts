@@ -17,6 +17,8 @@ import { PAGOS_SIMULADOS } from '../../../core/config/api.config';
 import { hoyIso } from '../../../core/utils/fecha.util';
 import { AlojamientoService } from '../../../core/services/alojamiento.service';
 import { UsuarioService } from '../../../core/services/usuario.service';
+import { ETIQUETA_MOTIVO_CANCELACION } from '../../../core/models/pago.model';
+import { ConversacionModeracionComponent } from '../../../shared/conversacion-moderacion/conversacion-moderacion';
 
 /// Mismo formato que la etiqueta del campo de reembolso ("$480.000").
 const MONTO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
@@ -25,8 +27,6 @@ const MONTO = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 });
 /// como admin: cancelar (regla automatica segun quien cancela) o reembolso
 /// manual a medida (POST /Pago/reembolso-admin, que cancela la reserva con
 /// el split que indique el admin -- no entra en las 3 reglas automaticas).
-import { ETIQUETA_MOTIVO_CANCELACION } from '../../../core/models/pago.model';
-import { ConversacionModeracionComponent } from '../../../shared/conversacion-moderacion/conversacion-moderacion';
 @Component({
   selector: 'app-detalle-reserva-admin',
   standalone: true,

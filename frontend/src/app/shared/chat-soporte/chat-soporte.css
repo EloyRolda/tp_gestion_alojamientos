@@ -1,0 +1,91 @@
+/* Mismo lenguaje visual que la conversacion de la reserva */
+.chat-soporte__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-soporte__cabecera > app-kaza {
+  width: 52px;
+}
+
+.chat-soporte__quien {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-soporte__quien h2,
+.chat-soporte__quien p {
+  margin: 0;
+}
+
+.chat-soporte__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.mensaje {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+}
+
+.mensaje--propio {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.mensaje--ajeno {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.mensaje__quien {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.mensaje__kaza {
+  width: 28px;
+}
+
+.mensaje__autor,
+.mensaje__hora,
+.chat-soporte__contador {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.chat-soporte__contador {
+  text-align: right;
+  margin-top: 0.25rem;
+}
+
+.mensaje__globo {
+  padding: 0.5rem 0.75rem;
+  border-radius: 1rem;
+  white-space: pre-wrap;
+}
+
+.mensaje--propio .mensaje__globo {
+  background: var(--color-dorado-suave);
+}
+
+.mensaje--ajeno .mensaje__globo {
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border);
+}
+
+.chat-soporte textarea {
+  width: 100%;
+  min-height: 44px;
+}

@@ -1,0 +1,86 @@
+<section class="stack card chat-soporte">
+  <header class="chat-soporte__cabecera">
+    @if (modo() === 'admin' && conversacion(); as c) {
+      <app-kaza variante="avatar" [foto]="c.fotoUsuario" />
+      <div class="chat-soporte__quien">
+        <h2>{{ c.nombreUsuario }}</h2>
+        <p class="text-muted">{{ c.tipoUsuario === 'ANFITRION' ? 'Anfitrión' : 'Cliente' }}</p>
+      </div>
+    } @else {
+      <app-kaza variante="avatar" />
+      <div class="chat-soporte__quien">
+        <h2>Soporte de AlojaME</h2>
+        <p class="text-muted">Te respondemos por acá, en general el mismo día.</p>
+      </div>
+    }
+    @if (conversacion(); as c) {
+      <span class="chip" [class.chip--pendiente]="c.estado === 'ABIERTA'">{{ c.estado === 'ABIERTA' ? 'Abierta' : 'Resuelta' }}</span>
+    }
+  </header>
+
+  @if (cargando() && !conversacion()) {
+    <p class="text-muted">Cargando…</p>
+  } @else {
+    @if (errorCarga()) {
+      <p class="text-danger">{{ errorCarga() }}</p>
+    }
+    @if (mensajes().length === 0) {
+      <p class="text-muted">
+        {{ modo() === 'admin' ? 'Esta conversación todavía no tiene mensajes.' : 'Contanos en qué te podemos ayudar: una duda, un problema con una reserva o con tu cuenta.' }}
+      </p>
+    } @else {
+      <div class="chat-soporte__lista" #lista>
+        @for (m of mensajes(); track m.id) {
+          <div class="mensaje" [class.mensaje--propio]="esPropio(m.deSoporte)" [class.mensaje--ajeno]="!esPropio(m.deSoporte)">
+            @if (!esPropio(m.deSoporte)) {
+              <div class="mensaje__quien">
+                @if (m.deSoporte) {
+                  <app-kaza class="mensaje__kaza" variante="avatar" />
+                  <span class="mensaje__autor">Soporte de AlojaME</span>
+                } @else {
+                  <app-avatar [fotoUrl]="m.fotoAutor" [nombre]="m.nombreAutor" [tamanio]="28" />
+                  <span class="mensaje__autor">{{ m.nombreAutor }}</span>
+                }
+              </div>
+            } @else if (modo() === 'admin') {
+              <span class="mensaje__autor">{{ m.nombreAutor }}</span>
+            }
+            <div class="mensaje__globo">{{ m.texto }}</div>
+            <span class="mensaje__hora">{{ m.fecha | date: 'dd/MM HH:mm' }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    @if (conversacion()?.estado === 'RESUELTA' && modo() === 'usuario') {
+      <p class="text-muted">Marcamos esta consulta como resuelta. Si necesitás algo más, escribinos y la reabrimos.</p>
+    }
+
+    <form class="stack" (submit)="$event.preventDefault(); enviar()">
+      <div class="field">
+        <label for="soporte-texto">{{ modo() === 'admin' ? 'Respuesta' : 'Tu mensaje' }}</label>
+        <textarea
+          id="soporte-texto"
+          maxlength="1000"
+          rows="3"
+          [ngModel]="texto()"
+          (ngModelChange)="texto.set($event); errorEnvio.set(null)"
+          (keydown)="alTeclear($event)"
+          name="texto"
+          [attr.aria-invalid]="errorEnvio() ? true : null"
+          [attr.aria-describedby]="errorEnvio() ? 'texto-error' : null"
+        ></textarea>
+        <div class="chat-soporte__contador">{{ texto().length }}/1000</div>
+        <app-error-campo campo="texto" [mensaje]="errorEnvio()" />
+      </div>
+      <div class="form-actions">
+        @if (modo() === 'admin' && conversacion()?.estado === 'ABIERTA') {
+          <button type="button" class="btn" (click)="marcarResuelta()" [disabled]="resolviendo()">Marcar como resuelta</button>
+        }
+        <button type="submit" class="btn btn--primario" [disabled]="enviando() || !texto().trim()">
+          {{ enviando() ? 'Enviando...' : 'Enviar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

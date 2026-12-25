@@ -50,6 +50,24 @@ export const routes: Routes = [
     loadComponent: () => import('./features/mensajes/bandeja/bandeja').then((m) => m.Bandeja),
     canActivate: [roleGuard(['CLIENTE', 'ANFITRION'])],
   },
+  {
+    path: 'soporte',
+    title: 'Soporte',
+    loadComponent: () => import('./features/soporte/soporte').then((m) => m.Soporte),
+    canActivate: [roleGuard(['CLIENTE', 'ANFITRION'])],
+  },
+  {
+    path: 'admin/soporte',
+    title: 'Soporte',
+    loadComponent: () => import('./features/admin/soporte-bandeja/soporte-bandeja').then((m) => m.SoporteBandeja),
+    canActivate: [roleGuard(['ADMIN'])],
+  },
+  {
+    path: 'admin/soporte/:id',
+    title: 'Conversación de soporte',
+    loadComponent: () => import('./features/admin/soporte-detalle/soporte-detalle').then((m) => m.SoporteDetalle),
+    canActivate: [idNumericoGuard, roleGuard(['ADMIN'])],
+  },
   // Anfitrion: solo para ese rol (el administrador no publica ni cobra), se
   // descarga recien al entrar.
   {

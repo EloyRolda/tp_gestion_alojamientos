@@ -27,11 +27,17 @@ public class UsuarioResponseDTO {
     private LocalDateTime fechaRegistro;
     private TIPOUSUARIO tipo;
     private String fotoUrl;
+    /// Suspension vigente (null si la cuenta esta activa): etiqueta del motivo, detalle y fecha
+    private String motivoSuspension;
+    private String detalleSuspension;
+    private LocalDateTime fechaSuspension;
 
     public static UsuarioResponseDTO desde(Usuario u) {
         return new UsuarioResponseDTO(
                 u.getId(), u.getNombre(), u.getApellido(), u.getUsuarioLogin(),
                 u.getEmail(), u.getTelefono(), u.getActivo(), u.getEmailVerificado(), u.getAliasCobro(),
-                u.getFechaRegistro(), u.getTipo(), u.getFotoUrl());
+                u.getFechaRegistro(), u.getTipo(), u.getFotoUrl(),
+                u.getMotivoSuspension() != null ? u.getMotivoSuspension().getEtiqueta() : null,
+                u.getDetalleSuspension(), u.getFechaSuspension());
     }
 }

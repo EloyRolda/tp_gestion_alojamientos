@@ -67,10 +67,8 @@
                 @if (u.id === miId()) {
                   <a routerLink="/perfil" class="btn">Mi perfil</a>
                 } @else {
+                  <a [routerLink]="['/admin/usuarios', u.id]" class="btn btn--primario">Ver ficha</a>
                   <a [routerLink]="['/admin/usuarios', u.id, 'editar']" class="btn">Editar</a>
-                  <button type="button" class="btn" [class.btn--peligro]="u.activo" (click)="toggleActivo(u)" [disabled]="cambiandoEstado() === u.id">
-                    {{ u.activo ? 'Desactivar' : 'Activar' }}
-                  </button>
                 }
               </td>
             </tr>

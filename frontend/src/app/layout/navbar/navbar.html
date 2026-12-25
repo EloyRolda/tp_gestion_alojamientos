@@ -89,12 +89,16 @@
               <a routerLink="/admin/catalogo-servicios" routerLinkActive="perfil__item--activo">Catálogo de servicios</a>
               <a routerLink="/admin/reservas" routerLinkActive="perfil__item--activo">Todas las reservas</a>
               <a routerLink="/admin/reportes" routerLinkActive="perfil__item--activo">Reportes</a>
+              <a routerLink="/admin/soporte" routerLinkActive="perfil__item--activo">Soporte</a>
               <a routerLink="/admin/flujo-dinero" routerLinkActive="perfil__item--activo">Flujo de dinero</a>
               <a routerLink="/admin/estadisticas" routerLinkActive="perfil__item--activo">Estadísticas</a>
             }
 
             <p class="perfil__grupo">Cuenta</p>
             <a routerLink="/perfil" routerLinkActive="perfil__item--activo">Mi perfil y ajustes</a>
+            @if (rol() !== 'ADMIN') {
+              <a routerLink="/soporte" routerLinkActive="perfil__item--activo">Hablar con soporte</a>
+            }
             <button type="button" class="perfil__salir" (click)="cerrarSesion()">Cerrar sesión</button>
           }
         </nav>

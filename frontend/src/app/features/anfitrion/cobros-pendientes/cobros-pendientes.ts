@@ -7,11 +7,11 @@ import { Esqueleto } from '../../../shared/esqueleto/esqueleto';
 import { Vacio } from '../../../shared/vacio/vacio';
 import { crearPaginado } from '../../../core/utils/paginado.util';
 import { Paginador } from '../../../shared/paginador/paginador';
+import { RouterLink } from '@angular/router';
 
 /// SCRUM-40 / RF33. Reservas ya pagadas por el cliente que todavia esperan
 /// liquidarse -- se liquidan (Payout real) recien cuando el anfitrion marca
 /// la reserva como FINALIZADA (ver SCRUM-39).
-import { RouterLink } from '@angular/router';
 @Component({
   selector: 'app-cobros-pendientes',
   standalone: true,

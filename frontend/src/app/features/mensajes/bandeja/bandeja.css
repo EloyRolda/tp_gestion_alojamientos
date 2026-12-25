@@ -113,3 +113,19 @@
     gap: .2rem;
   }
 }
+
+/* Tarjeta de soporte arriba de las conversaciones de reservas (SCRUM-100) */
+.tarjeta-conversacion--soporte {
+  margin-bottom: .75rem;
+  background: var(--color-dorado-suave);
+}
+
+.tarjeta-conversacion__foto--kaza {
+  display: grid;
+  place-items: center;
+  background: var(--color-ink);
+}
+
+.tarjeta-conversacion__foto--kaza app-kaza {
+  width: 44px;
+}

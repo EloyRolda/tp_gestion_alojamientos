@@ -4,6 +4,7 @@
 package com.eloyroldan.tp_final_alojamiento.backend.RestController;
 
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReporteDetalleDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReportesUsuarioDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ReporteRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ResolverReporteDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MotivoReporteDTO;
@@ -57,6 +58,12 @@ public class ReporteController {
     }
 
     /// Resuelve un reporte pendiente con la accion elegida por el admin.
+    /// Solo administradores: reportes hechos y recibidos por un usuario (SCRUM-101)
+    @GetMapping("/usuario/{idUsuario}")
+    public ResponseEntity<ReportesUsuarioDTO> deUsuario(@PathVariable Long idUsuario) {
+        return ResponseEntity.ok(reporteService.deUsuario(idUsuario));
+    }
+
     /// Solo administradores: el reporte con su contexto para moderar
     @GetMapping("/{id}")
     public ResponseEntity<ReporteDetalleDTO> detalle(@PathVariable Long id) {

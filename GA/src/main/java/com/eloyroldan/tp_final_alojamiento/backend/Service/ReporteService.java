@@ -17,6 +17,7 @@ import com.eloyroldan.tp_final_alojamiento.backend.Evento.ReporteCreado;
 import com.eloyroldan.tp_final_alojamiento.backend.Evento.ReporteResuelto;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.AlojamientoReportadoDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReporteDetalleDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReportesUsuarioDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReservaCompartidaDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.IdNoEncontradoException;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.ParametroInvalidoException;
@@ -141,6 +142,27 @@ public class ReporteService {
         return reportes.stream()
                 .map(r -> toDTO(r, titulosAlojamientos, nombresUsuarios))
                 .toList();
+    }
+
+    /// Reportes que hizo y que recibio un usuario, para su ficha de moderacion
+    @Transactional
+    public ReportesUsuarioDTO deUsuario(Long idUsuario) {
+        List<Reporte> hechos = reporteRepository.findHechosPor(idUsuario);
+        List<Reporte> recibidos = reporteRepository.findRecibidos(TIPOREPORTE.USUARIO, idUsuario);
+
+        Set<Long> idsAlojamientos = new HashSet<>();
+        Set<Long> idsUsuarios = new HashSet<>();
+        for (Reporte r : hechos) {
+            if (r.getTipo() == TIPOREPORTE.ALOJAMIENTO) idsAlojamientos.add(r.getIdObjetivo());
+            else idsUsuarios.add(r.getIdObjetivo());
+        }
+        idsUsuarios.add(idUsuario);
+        Map<Long, String> titulos = idsAlojamientos.isEmpty() ? Map.of() : alojamientoService.titulosPorIds(idsAlojamientos);
+        Map<Long, String> nombres = usuarioService.nombresPorIds(idsUsuarios);
+
+        return new ReportesUsuarioDTO(
+                hechos.stream().map(r -> toDTO(r, titulos, nombres)).toList(),
+                recibidos.stream().map(r -> toDTO(r, titulos, nombres)).toList());
     }
 
     /// Detalle de un reporte con su contexto: si es sobre un alojamiento, su

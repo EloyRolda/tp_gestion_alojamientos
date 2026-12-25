@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UsuarioService } from '../../../core/services/usuario.service';
 import { AuthService } from '../../../core/services/auth.service';
-import { MotivoSuspensionService } from '../../../core/services/motivo-suspension.service';
 import { TipoUsuario, Usuario } from '../../../core/models/usuario.model';
 import { extraerMensajeError } from '../../../core/utils/http-error.util';
 import { Esqueleto } from '../../../shared/esqueleto/esqueleto';
@@ -13,14 +12,13 @@ import { coincide } from '../../../core/utils/busqueda.util';
 import { BuscadorLista } from '../../../shared/buscador-lista/buscador-lista';
 import { Vacio } from '../../../shared/vacio/vacio';
 import { Paginador } from '../../../shared/paginador/paginador';
-import { BajaUsuarioService, PlanBaja } from '../../../core/services/baja-usuario.service';
 
 type FiltroTipo = TipoUsuario | 'TODOS';
 
 /// SCRUM-42 / RF06, RF07. Gestion de usuarios: listado (con filtro por tipo,
-/// en el cliente -- un solo GET /Usuario/listar alcanza), activar/desactivar
-/// (soft-delete, ver UsuarioService.borrarPorId en el backend: nunca borra
-/// la fila), y acceso a editar datos / crear otro administrador.
+/// en el cliente -- un solo GET /Usuario/listar alcanza) y acceso a la ficha,
+/// a editar datos y a crear otro administrador. Suspender o reactivar se hace
+/// desde la ficha, con el historial a la vista (SCRUM-101)
 @Component({
   selector: 'app-gestion-usuarios',
   standalone: true,
@@ -30,10 +28,8 @@ type FiltroTipo = TipoUsuario | 'TODOS';
 })
 export class GestionUsuarios {
   private readonly usuarioService = inject(UsuarioService);
-  private readonly baja = inject(BajaUsuarioService);
-  private readonly motivoSuspension = inject(MotivoSuspensionService);
-  /// La propia cuenta del administrador no se desactiva desde aca (se quedaria
-  /// afuera) y se edita desde Mi perfil (que mantiene la sesion si cambia el email).
+  /// La propia cuenta del administrador se edita desde Mi perfil (que mantiene
+  /// la sesion si cambia el email)
   private readonly auth = inject(AuthService);
   readonly miId = computed(() => this.auth.usuario()?.id);
 
@@ -43,7 +39,6 @@ export class GestionUsuarios {
   readonly filtro = signal<FiltroTipo>('TODOS');
   /// Busca por nombre, apellido, usuario, email o telefono (sin tildes ni mayusculas).
   readonly busqueda = signal('');
-  readonly cambiandoEstado = signal<number | null>(null);
 
   readonly tipos: FiltroTipo[] = ['TODOS', 'CLIENTE', 'ANFITRION', 'ADMIN'];
   readonly nombreTipo = NOMBRE_TIPO_USUARIO;
@@ -82,57 +77,6 @@ export class GestionUsuarios {
   limpiarBusqueda(): void {
     this.busqueda.set('');
     this.filtro.set('TODOS');
-  }
-
-  /// Desactivar es en cascada (ver BajaUsuarioService): se pausan los
-  /// alojamientos del anfitrion y se cancelan las reservas sin pago.
-  async toggleActivo(u: Usuario): Promise<void> {
-    this.error.set(null);
-    let plan: PlanBaja | null = null;
-    if (u.activo) {
-      plan = await this.baja.confirmarBaja(u);
-      if (!plan) {
-        return;
-      }
-      const motivo = await this.motivoSuspension.pedir({
-        titulo: 'Motivo de la suspensión',
-        texto: `Elegí el motivo por el cual vas a desactivar a ${u.nombre} ${u.apellido}.`,
-        categoria: u.tipo === 'ANFITRION' ? 'ANFITRION' : 'CLIENTE',
-      });
-      if (!motivo) {
-        return;
-      }
-      this.cambiandoEstado.set(u.id);
-      this.usuarioService.actualizarComoAdmin({
-        id: u.id,
-        activo: false,
-        motivoSuspension: motivo.motivo,
-        detalleSuspension: motivo.detalle,
-      }).subscribe({
-        next: async () => {
-          if (plan) await this.baja.aplicarCascada(u, plan);
-          this.cambiandoEstado.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.cambiandoEstado.set(null);
-          this.error.set(extraerMensajeError(err));
-        },
-      });
-    } else {
-      this.cambiandoEstado.set(u.id);
-      this.usuarioService.actualizarComoAdmin({ id: u.id, activo: true }).subscribe({
-        next: async () => {
-          await this.baja.avisarReactivacion(u);
-          this.cambiandoEstado.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.cambiandoEstado.set(null);
-          this.error.set(extraerMensajeError(err));
-        },
-      });
-    }
   }
 
   private cargar(): void {

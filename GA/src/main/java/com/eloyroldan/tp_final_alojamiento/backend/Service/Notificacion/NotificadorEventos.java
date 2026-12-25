@@ -190,6 +190,40 @@ public class NotificadorEventos {
         enviar(aviso);
     }
 
+    /// Soporte (SCRUM-100): el mensaje del usuario avisa a los administradores activos
+    /// y la respuesta de soporte avisa al usuario. Un solo aviso sin leer por conversacion
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void escucharMensajeSoporte(MensajeSoporteRecibido evento) {
+        if (!evento.escritoPorUsuario()) {
+            if (notificacionService.existeSinLeer(evento.idUsuario(), TIPONOTIFICACION.SOPORTE_MENSAJE, "/soporte")) {
+                return;
+            }
+            enviar(new Aviso(evento.idUsuario(), TIPONOTIFICACION.SOPORTE_MENSAJE,
+                    "El equipo de soporte de AlojaME te respondió.", "/soporte", false));
+            return;
+        }
+
+        String enlace = "/admin/soporte/" + evento.idConversacion();
+        for (Usuario administrador : usuarioService.listarAdministradores()) {
+            if (!administrador.getActivo()
+                    || notificacionService.existeSinLeer(administrador.getId(), TIPONOTIFICACION.SOPORTE_MENSAJE, enlace)) {
+                continue;
+            }
+            enviar(new Aviso(administrador.getId(), TIPONOTIFICACION.SOPORTE_MENSAJE,
+                    evento.nombreUsuario() + " escribió a soporte.", enlace, false));
+        }
+    }
+
+    /// Advertencia de la moderacion (SCRUM-101): aviso en la campana y por correo
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void escucharAdvertencia(AdvertenciaEnviada evento) {
+        String texto = "Recibiste una advertencia de la moderación por «" + evento.etiquetaMotivo() + "»."
+                + (evento.detalle() != null ? " Detalle: " + evento.detalle() : "")
+                + " Si vuelve a pasar, la cuenta puede suspenderse.";
+        // Sin enlace: texto vacio, como el aviso de reporte resuelto
+        enviar(new Aviso(evento.idUsuario(), TIPONOTIFICACION.ADVERTENCIA, texto, "", true));
+    }
+
     private void enviar(Aviso aviso) {
         for (CanalNotificacion canal : canales) {
             try {

@@ -174,6 +174,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/Mensaje/reserva/*/moderacion").hasRole("ADMIN")
                         .requestMatchers("/Mensaje/**").hasAnyRole("CLIENTE", "ANFITRION")
 
+                        // ── SOPORTE (SCRUM-100) ─────────────────────────────────
+                        // La conversacion propia es de cliente o anfitrion; la bandeja y las respuestas, del admin
+                        .requestMatchers("/Soporte/mia", "/Soporte/mia/**").hasAnyRole("CLIENTE", "ANFITRION")
+                        .requestMatchers("/Soporte", "/Soporte/**").hasRole("ADMIN")
+
                         // ── REPORTE ──────────────────────────────────────────
                         // Un admin no reporta: moderar es su trabajo (SCRUM-79), no reportar.
                         .requestMatchers(HttpMethod.POST, "/Reporte").hasAnyRole("CLIENTE", "ANFITRION")
@@ -182,6 +187,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/Reporte/motivos").hasAnyRole("ADMIN", "CLIENTE", "ANFITRION")
                         // Detalle del reporte con su contexto (SCRUM-97)
                         .requestMatchers(HttpMethod.GET, "/Reporte/*").hasRole("ADMIN")
+                        // Historial de reportes y advertencias de un usuario (SCRUM-101)
+                        .requestMatchers(HttpMethod.GET, "/Reporte/usuario/*").hasRole("ADMIN")
+                        .requestMatchers("/Advertencia/**").hasRole("ADMIN")
 
                         // ── BUSQUEDA ─────────────────────────────────────────
                         .requestMatchers(HttpMethod.POST, "/Busqueda/interpretar").permitAll()

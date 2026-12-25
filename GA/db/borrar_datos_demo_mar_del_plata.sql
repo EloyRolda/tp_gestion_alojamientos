@@ -29,6 +29,9 @@ CREATE TEMPORARY TABLE tmp_reservas AS
 -- Borrado de las tablas nuevas antes de borrar usuarios y alojamientos
 DELETE FROM notificacion WHERE id_destinatario IN (SELECT id_usuario FROM tmp_usuarios);
 DELETE FROM mensaje WHERE id_reserva IN (SELECT id_reserva FROM tmp_reservas);
+DELETE FROM mensaje_soporte WHERE id_autor IN (SELECT id_usuario FROM tmp_usuarios)
+   OR id_conversacion IN (SELECT id_conversacion FROM conversacion_soporte WHERE id_usuario IN (SELECT id_usuario FROM tmp_usuarios));
+DELETE FROM conversacion_soporte WHERE id_usuario IN (SELECT id_usuario FROM tmp_usuarios);
 DELETE FROM favorito WHERE id_usuario IN (SELECT id_usuario FROM tmp_usuarios)
    OR id_alojamiento IN (SELECT id_alojamiento FROM tmp_alojamientos);
 DELETE FROM reporte WHERE id_autor IN (SELECT id_usuario FROM tmp_usuarios)

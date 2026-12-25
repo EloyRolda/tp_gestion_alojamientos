@@ -3,6 +3,27 @@
   <p class="text-muted">Tus conversaciones con anfitriones y clientes.</p>
 </div>
 
+@if (soporte(); as s) {
+  <a class="tarjeta-conversacion tarjeta-conversacion--soporte" routerLink="/soporte">
+    <span class="tarjeta-conversacion__foto tarjeta-conversacion__foto--kaza"><app-kaza variante="avatar" /></span>
+    <div class="tarjeta-conversacion__cuerpo">
+      <div class="tarjeta-conversacion__principal">
+        <span class="titulo">Soporte de AlojaME</span>
+        <span class="nombre">{{ s.estado === 'ABIERTA' ? 'Consulta abierta' : 'Consulta resuelta' }}</span>
+      </div>
+      @if (s.mensajes.length > 0) {
+        <div class="tarjeta-conversacion__mensaje">
+          <span class="texto">{{ textoRecortado(s.mensajes[s.mensajes.length - 1].texto) }}</span>
+          <span class="fecha">{{ s.mensajes[s.mensajes.length - 1].fecha | date: 'dd/MM HH:mm' }}</span>
+          @if (sinLeerSoporte(s) > 0) {
+            <span class="sin-leer">{{ sinLeerSoporte(s) }}</span>
+          }
+        </div>
+      }
+    </div>
+  </a>
+}
+
 @if (cargando()) {
   <app-esqueleto />
 } @else if (errorCarga()) {

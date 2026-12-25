@@ -59,6 +59,7 @@ public class CanalCorreo implements CanalNotificacion {
             case "RESERVA_CANCELADA" -> "Se canceló una reserva";
             case "PAGO_ACREDITADO" -> "Pago acreditado";
             case "RESERVA_FINALIZADA" -> "Tu estadía finalizó";
+            case "ADVERTENCIA" -> "Aviso de la moderación de AlojaME";
             default -> "Novedades de tu cuenta en AlojaME";
         };
     }

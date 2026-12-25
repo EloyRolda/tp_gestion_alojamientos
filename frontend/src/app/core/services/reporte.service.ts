@@ -13,6 +13,7 @@ import {
   Reporte,
   ReporteAdmin,
   ReporteDetalle,
+  ReportesUsuario,
   ReporteRegistro,
 } from '../models/reporte.model';
 
@@ -42,6 +43,11 @@ export class ReporteService {
   listarAdmin(estado?: string): Observable<ReporteAdmin[]> {
     const filtro = estado && estado !== 'TODOS' ? { estado } : undefined;
     return this.http.get<ReporteAdmin[]>(this.url, { params: filtro });
+  }
+
+  /// Reportes hechos y recibidos por un usuario (solo ADMIN)
+  deUsuario(idUsuario: number): Observable<ReportesUsuario> {
+    return this.http.get<ReportesUsuario>(`${this.url}/usuario/${idUsuario}`);
   }
 
   /// Detalle de un reporte con su contexto (solo ADMIN)
