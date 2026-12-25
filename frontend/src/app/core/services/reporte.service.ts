@@ -12,6 +12,7 @@ import {
   MotivoReporte,
   Reporte,
   ReporteAdmin,
+  ReporteDetalle,
   ReporteRegistro,
 } from '../models/reporte.model';
 
@@ -41,6 +42,11 @@ export class ReporteService {
   listarAdmin(estado?: string): Observable<ReporteAdmin[]> {
     const filtro = estado && estado !== 'TODOS' ? { estado } : undefined;
     return this.http.get<ReporteAdmin[]>(this.url, { params: filtro });
+  }
+
+  /// Detalle de un reporte con su contexto (solo ADMIN)
+  detalle(id: number): Observable<ReporteDetalle> {
+    return this.http.get<ReporteDetalle>(`${this.url}/${id}`);
   }
 
   /// Resuelve un reporte pendiente con la accion elegida por el admin.

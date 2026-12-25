@@ -15,6 +15,9 @@ import com.eloyroldan.tp_final_alojamiento.backend.Enum.TIPOREPORTE;
 import com.eloyroldan.tp_final_alojamiento.backend.Enum.TIPOUSUARIO;
 import com.eloyroldan.tp_final_alojamiento.backend.Evento.ReporteCreado;
 import com.eloyroldan.tp_final_alojamiento.backend.Evento.ReporteResuelto;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.AlojamientoReportadoDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReporteDetalleDTO;
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReservaCompartidaDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.IdNoEncontradoException;
 import com.eloyroldan.tp_final_alojamiento.backend.Exception.ParametroInvalidoException;
 import com.eloyroldan.tp_final_alojamiento.backend.Model.Alojamiento;
@@ -138,6 +141,43 @@ public class ReporteService {
         return reportes.stream()
                 .map(r -> toDTO(r, titulosAlojamientos, nombresUsuarios))
                 .toList();
+    }
+
+    /// Detalle de un reporte con su contexto: si es sobre un alojamiento, su
+    /// resumen y las reservas del autor en el; si es sobre una persona, las
+    /// reservas que comparten (el admin abre cada conversacion desde ahi)
+    @Transactional
+    public ReporteDetalleDTO detalle(Long idReporte) {
+        Reporte reporte = reporteRepository.findById(idReporte)
+                .orElseThrow(() -> new IdNoEncontradoException("Reporte no encontrado."));
+        Long idAutor = reporte.getAutor() != null ? reporte.getAutor().getId() : null;
+
+        Map<Long, String> titulosAlojamientos = Map.of();
+        Map<Long, String> nombresUsuarios = Map.of();
+        AlojamientoReportadoDTO alojamiento = null;
+        List<ReservaCompartidaDTO> reservas;
+
+        if (reporte.getTipo() == TIPOREPORTE.ALOJAMIENTO) {
+            Alojamiento a = alojamientoService.obtenerPorId(reporte.getIdObjetivo());
+            Usuario anfitrion = a.getAnfitrion();
+            alojamiento = new AlojamientoReportadoDTO(
+                    a.getIdAlojamiento(),
+                    a.getTitulo(),
+                    anfitrion.getId(),
+                    anfitrion.getNombre() + " " + anfitrion.getApellido(),
+                    Boolean.TRUE.equals(a.getActivo()),
+                    a.getPrecioNoche()
+            );
+            titulosAlojamientos = Map.of(a.getIdAlojamiento(), a.getTitulo());
+            reservas = idAutor == null ? List.of()
+                    : reservaService.reservasDeClienteEnAlojamiento(idAutor, a.getIdAlojamiento());
+        } else {
+            nombresUsuarios = usuarioService.nombresPorIds(List.of(reporte.getIdObjetivo()));
+            reservas = idAutor == null ? List.of()
+                    : reservaService.reservasCompartidas(idAutor, reporte.getIdObjetivo());
+        }
+
+        return new ReporteDetalleDTO(toDTO(reporte, titulosAlojamientos, nombresUsuarios), alojamiento, reservas);
     }
 
     /// Resuelve un reporte pendiente con la accion elegida. Si la accion corresponde

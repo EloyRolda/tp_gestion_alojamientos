@@ -19,6 +19,7 @@ export interface Conversacion {
   estadoReserva: EstadoReserva;
   puedeEscribir: boolean;
   mensajes: Mensaje[];
+  fotoOtraParte?: string | null;
 }
 
 export interface ResumenConversacion {
@@ -29,6 +30,8 @@ export interface ResumenConversacion {
   ultimoTexto: string;
   fechaUltimo: string;
   sinLeer: number;
+  fotoOtraParte?: string | null;
+  imagenAlojamiento?: string | null;
 }
 
 /// Conversacion vista por la moderacion: "propio" marca los mensajes del cliente

@@ -10,5 +10,7 @@ public record ParticipantesReservaDTO(
         Long idAnfitrion,
         String nombreAnfitrion,
         String tituloAlojamiento,
-        ESTADORESERVA estado
+        ESTADORESERVA estado,
+        String fotoCliente,
+        String fotoAnfitrion
 ) {}

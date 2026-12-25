@@ -7,10 +7,11 @@ import { Esqueleto } from '../../../shared/esqueleto/esqueleto';
 import { Vacio } from '../../../shared/vacio/vacio';
 
 /// Bandeja de mensajes: una fila por conversación activa.
+import { Avatar } from '../../../shared/avatar/avatar';
 @Component({
   selector: 'app-bandeja',
   standalone: true,
-  imports: [RouterLink, DatePipe, Esqueleto, Vacio],
+  imports: [RouterLink, DatePipe, Esqueleto, Vacio, Avatar],
   templateUrl: './bandeja.html',
   styleUrl: './bandeja.css',
 })

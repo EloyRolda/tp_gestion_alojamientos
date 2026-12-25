@@ -1,5 +1,6 @@
 /// Espejos de los enums y DTOs de reportes del backend (RF44). El "codigo" de un
 /// motivo es el nombre del enum, y "aplicaA" dice para que objetivo sirve cada uno.
+import { EstadoReserva } from './reserva.model';
 
 /// Espejo de TIPOREPORTE.
 export type TipoReporte = 'ALOJAMIENTO' | 'USUARIO';
@@ -61,4 +62,32 @@ export interface ReporteAdmin {
   fechaCreacion: string;
   /// Null mientras el reporte esta pendiente.
   fechaResolucion: string | null;
+}
+
+/// Reserva que une a quien reporta con el reportado (detalle del reporte)
+export interface ReservaCompartida {
+  idReserva: number;
+  tituloAlojamiento: string;
+  nombreCliente: string;
+  nombreAnfitrion: string;
+  fechaInicio: string;
+  fechaFin: string;
+  estado: EstadoReserva;
+}
+
+/// Resumen del alojamiento reportado
+export interface AlojamientoReportado {
+  idAlojamiento: number;
+  titulo: string;
+  idAnfitrion: number;
+  nombreAnfitrion: string;
+  activo: boolean;
+  precioNoche: number;
+}
+
+/// Espejo de ReporteDetalleDTO: el reporte con su contexto para moderar
+export interface ReporteDetalle {
+  reporte: ReporteAdmin;
+  alojamiento: AlojamientoReportado | null;
+  reservas: ReservaCompartida[];
 }

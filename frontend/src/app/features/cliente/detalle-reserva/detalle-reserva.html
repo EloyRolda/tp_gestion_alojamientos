@@ -11,7 +11,9 @@
       <button type="button" class="btn" (click)="imprimir()">Imprimir comprobante</button>
     </div>
 
+    <div class="reserva-chat">
     <article class="stack card comprobante">
+      <app-foto-alojamiento class="no-print" [idAlojamiento]="r.alojamiento.idAlojamiento" [titulo]="r.alojamiento.titulo" />
       <h1>Reserva #{{ r.idReserva }}</h1>
       <p class="text-muted">Estado: <app-estado [valor]="r.estadoReserva" /></p>
 
@@ -89,7 +91,8 @@
       }
     </article>
 
-    <app-conversacion [idReserva]="r.idReserva" />
+    <app-conversacion class="no-print" [idReserva]="r.idReserva" />
+    </div>
 
     @if (editandoFechas()) {
       <section class="stack card no-print">

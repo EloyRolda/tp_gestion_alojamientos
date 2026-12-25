@@ -31,10 +31,11 @@ import { Conversacion } from '../../../shared/conversacion/conversacion';
 /// con el mismo calendario del formulario de reserva.)
 /// reserva y solo tiene sentido en este contexto (FINALIZADA, sin reseña previa).
 /// RF44: tambien se puede reportar al anfitrion de esta reserva.
+import { FotoAlojamiento } from '../../../shared/foto-alojamiento/foto-alojamiento';
 @Component({
   selector: 'app-detalle-reserva',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, CalendarioRango, ErrorCampo, Conversacion],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Estado, Esqueleto, CalendarioRango, ErrorCampo, Conversacion, FotoAlojamiento],
   templateUrl: './detalle-reserva.html',
   styleUrl: './detalle-reserva.css',
 })

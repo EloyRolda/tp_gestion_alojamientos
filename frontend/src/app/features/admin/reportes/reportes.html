@@ -26,10 +26,6 @@
     texto="Cuando alguien reporte un alojamiento o una persona, el caso va a aparecer acá."
   />
 } @else {
-  @if (errorAccion()) {
-    <p class="text-danger" role="alert">{{ errorAccion() }}</p>
-  }
-
   <div class="table-scroll">
     <table class="tabla table-cards">
       <thead>
@@ -39,7 +35,7 @@
           <th scope="col">Sobre</th>
           <th scope="col">Motivo</th>
           <th scope="col">Estado</th>
-          <th scope="col">Acciones</th>
+          <th scope="col"><span class="visually-hidden">Acciones</span></th>
         </tr>
       </thead>
       <tbody>
@@ -79,47 +75,9 @@
             </td>
 
             <td class="tabla__acciones">
-              @if (reporte.estado === 'PENDIENTE') {
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="resolviendo() === reporte.id"
-                  (click)="resolver(reporte, 'DESCARTAR')"
-                >
-                  Descartar
-                </button>
-
-                @if (reporte.tipo === 'ALOJAMIENTO') {
-                  <button
-                    type="button"
-                    class="btn btn--peligro"
-                    [disabled]="resolviendo() === reporte.id"
-                    (click)="resolver(reporte, 'OCULTAR_ALOJAMIENTO')"
-                  >
-                    Ocultar alojamiento
-                  </button>
-                } @else {
-                  <button
-                    type="button"
-                    class="btn btn--peligro"
-                    [disabled]="resolviendo() === reporte.id"
-                    (click)="resolver(reporte, 'DESACTIVAR_USUARIO')"
-                  >
-                    Desactivar usuario
-                  </button>
-                }
-              }
-
-              @if (reporte.estado === 'RESUELTO' && reporte.accionTomada === 'OCULTAR_ALOJAMIENTO') {
-                <button
-                  type="button"
-                  class="btn"
-                  [disabled]="resolviendo() === reporte.id"
-                  (click)="republicar(reporte)"
-                >
-                  Volver a publicar
-                </button>
-              }
+              <a [routerLink]="['/admin/reportes', reporte.id]" class="btn" [class.btn--primario]="reporte.estado === 'PENDIENTE'">
+                {{ reporte.estado === 'PENDIENTE' ? 'Revisar' : 'Ver' }}
+              </a>
             </td>
           </tr>
         }

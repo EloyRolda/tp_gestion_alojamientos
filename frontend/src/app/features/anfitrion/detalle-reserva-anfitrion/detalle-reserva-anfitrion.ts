@@ -22,10 +22,11 @@ import { Conversacion } from '../../../shared/conversacion/conversacion';
 /// MercadoPago rechaza las credenciales TEST de esta app con
 /// "Invalid signature", limitacion ajena a este codigo).
 /// RF44: tambien se puede reportar al cliente de esta reserva.
+import { FotoAlojamiento } from '../../../shared/foto-alojamiento/foto-alojamiento';
 @Component({
   selector: 'app-detalle-reserva-anfitrion',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink, Estado, Esqueleto, Conversacion],
+  imports: [DatePipe, DecimalPipe, RouterLink, Estado, Esqueleto, Conversacion, FotoAlojamiento],
   templateUrl: './detalle-reserva-anfitrion.html',
   styleUrl: './detalle-reserva-anfitrion.css',
 })

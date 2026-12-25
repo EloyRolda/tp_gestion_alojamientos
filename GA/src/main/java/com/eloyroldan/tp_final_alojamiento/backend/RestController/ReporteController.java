@@ -3,6 +3,7 @@
 /// El autor sale del JWT, nunca del body.
 package com.eloyroldan.tp_final_alojamiento.backend.RestController;
 
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReporteDetalleDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ReporteRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ResolverReporteDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.MotivoReporteDTO;
@@ -56,6 +57,12 @@ public class ReporteController {
     }
 
     /// Resuelve un reporte pendiente con la accion elegida por el admin.
+    /// Solo administradores: el reporte con su contexto para moderar
+    @GetMapping("/{id}")
+    public ResponseEntity<ReporteDetalleDTO> detalle(@PathVariable Long id) {
+        return ResponseEntity.ok(reporteService.detalle(id));
+    }
+
     @PostMapping("/{id}/resolver")
     public ResponseEntity<ReporteAdminDTO> resolver(@PathVariable Long id,
                                                     @Valid @RequestBody ResolverReporteDTO dto) {

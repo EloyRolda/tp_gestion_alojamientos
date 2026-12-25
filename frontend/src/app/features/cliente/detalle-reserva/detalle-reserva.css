@@ -11,3 +11,36 @@
     display: none !important;
   }
 }
+
+/* Resumen y conversacion en dos columnas desde 1024 px (SCRUM-99); en el
+   celular el resumen va arriba y el chat abajo */
+.reserva-chat {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.reserva-chat > app-conversacion {
+  display: block;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .reserva-chat {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+
+  .reserva-chat > .card {
+    max-width: none;
+    margin: 0;
+  }
+
+  .reserva-chat > app-conversacion {
+    position: sticky;
+    top: var(--space-4);
+  }
+}

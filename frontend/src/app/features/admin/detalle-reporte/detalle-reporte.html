@@ -1,0 +1,124 @@
+<section class="stack detalle-reporte">
+  <a routerLink="/admin/reportes" class="link-volver">&larr; Volver a reportes</a>
+
+  @if (cargando() && !detalle()) {
+    <app-esqueleto tipo="detalle" />
+  } @else if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  } @else if (detalle(); as d) {
+    <article class="stack card">
+      <div class="detalle-reporte__titulo">
+        <h1>Reporte #{{ d.reporte.id }}</h1>
+        @if (d.reporte.estado === 'PENDIENTE') {
+          <span class="chip chip--pendiente">Pendiente</span>
+        } @else {
+          <span class="chip">Resuelto</span>
+        }
+      </div>
+
+      <dl class="datos">
+        <dt>Fecha</dt>
+        <dd>{{ d.reporte.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        <dt>Reportó</dt>
+        <dd><a [routerLink]="['/admin/usuarios', d.reporte.idAutor]">{{ d.reporte.nombreAutor }}</a></dd>
+        <dt>Sobre</dt>
+        <dd>
+          @if (d.reporte.tipo === 'ALOJAMIENTO') {
+            <a [routerLink]="['/alojamientos', d.reporte.idObjetivo]">{{ d.reporte.nombreObjetivo }}</a> (alojamiento)
+          } @else {
+            <a [routerLink]="['/admin/usuarios', d.reporte.idObjetivo]">{{ d.reporte.nombreObjetivo }}</a>
+          }
+        </dd>
+        <dt>Motivo</dt>
+        <dd>{{ d.reporte.etiquetaMotivo ?? d.reporte.motivo }}</dd>
+        @if (d.reporte.estado === 'RESUELTO') {
+          <dt>Resolución</dt>
+          <dd>
+            {{ etiquetaAccion(d.reporte.accionTomada) }}
+            @if (d.reporte.fechaResolucion) {
+              · {{ d.reporte.fechaResolucion | date: 'dd/MM/yyyy HH:mm' }}
+            }
+          </dd>
+        }
+      </dl>
+
+      @if (d.reporte.detalle) {
+        <blockquote class="detalle-reporte__cita">{{ d.reporte.detalle }}</blockquote>
+      } @else {
+        <p class="text-muted">Quien reportó no agregó un detalle.</p>
+      }
+    </article>
+
+    @if (d.alojamiento; as a) {
+      <section class="stack card">
+        <h2>Alojamiento reportado</h2>
+        <dl class="datos">
+          <dt>Publicación</dt>
+          <dd><a [routerLink]="['/alojamientos', a.idAlojamiento]">{{ a.titulo }}</a></dd>
+          <dt>Anfitrión</dt>
+          <dd><a [routerLink]="['/admin/usuarios', a.idAnfitrion]">{{ a.nombreAnfitrion }}</a></dd>
+          <dt>Precio por noche</dt>
+          <dd>${{ a.precioNoche | number }}</dd>
+          <dt>Estado</dt>
+          <dd>{{ a.activo ? 'Publicado' : 'Oculto' }}</dd>
+        </dl>
+      </section>
+    }
+
+    <section class="stack card">
+      <h2>{{ d.reporte.tipo === 'ALOJAMIENTO' ? 'Reservas de quien reportó en este alojamiento' : 'Reservas que comparten' }}</h2>
+      @if (d.reservas.length === 0) {
+        <p class="text-muted">
+          {{ d.reporte.tipo === 'ALOJAMIENTO' ? 'Quien reportó no tiene reservas en este alojamiento.' : 'No encontramos reservas entre estas dos personas.' }}
+        </p>
+      } @else {
+        <ul class="detalle-reporte__reservas">
+          @for (r of d.reservas; track r.idReserva) {
+            <li class="stack stack--tight">
+              <div class="detalle-reporte__reserva">
+                <div>
+                  <a [routerLink]="['/admin/reservas', r.idReserva]">Reserva #{{ r.idReserva }}</a> · {{ r.tituloAlojamiento }}
+                  <span class="text-muted detalle-reporte__fechas">
+                    {{ r.fechaInicio | date: 'dd/MM/yyyy' }} al {{ r.fechaFin | date: 'dd/MM/yyyy' }} · Cliente: {{ r.nombreCliente }} · Anfitrión: {{ r.nombreAnfitrion }}
+                  </span>
+                </div>
+                <app-estado [valor]="r.estado" />
+                <button type="button" class="btn" (click)="alternarConversacion(r.idReserva)" [attr.aria-expanded]="conversacionAbierta() === r.idReserva">
+                  {{ conversacionAbierta() === r.idReserva ? 'Ocultar conversación' : 'Ver conversación' }}
+                </button>
+              </div>
+              @if (conversacionAbierta() === r.idReserva) {
+                <app-conversacion-moderacion [idReserva]="r.idReserva" />
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="stack card">
+      <h2>Decisión</h2>
+      @if (errorAccion()) {
+        <p class="text-danger" role="alert">{{ errorAccion() }}</p>
+      }
+      @if (d.reporte.estado === 'PENDIENTE') {
+        <p class="text-muted">Revisá el caso antes de decidir. Ocultar o desactivar cierra también los demás reportes pendientes sobre el mismo objetivo.</p>
+        <div class="form-actions">
+          <button type="button" class="btn" [disabled]="resolviendo()" (click)="resolver('DESCARTAR')">Descartar</button>
+          @if (d.reporte.tipo === 'ALOJAMIENTO') {
+            <button type="button" class="btn btn--peligro" [disabled]="resolviendo()" (click)="resolver('OCULTAR_ALOJAMIENTO')">Ocultar alojamiento</button>
+          } @else {
+            <button type="button" class="btn btn--peligro" [disabled]="resolviendo()" (click)="resolver('DESACTIVAR_USUARIO')">Desactivar usuario</button>
+          }
+        </div>
+      } @else {
+        <p class="text-muted">Este reporte ya está resuelto: {{ etiquetaAccion(d.reporte.accionTomada) | lowercase }}.</p>
+        @if (d.reporte.accionTomada === 'OCULTAR_ALOJAMIENTO' && d.alojamiento && !d.alojamiento.activo) {
+          <div class="form-actions">
+            <button type="button" class="btn" [disabled]="resolviendo()" (click)="republicar()">Volver a publicar</button>
+          </div>
+        }
+      }
+    </section>
+  }
+</section>

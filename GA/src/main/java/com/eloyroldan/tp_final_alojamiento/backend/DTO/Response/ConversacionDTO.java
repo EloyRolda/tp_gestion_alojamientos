@@ -11,5 +11,7 @@ public record ConversacionDTO(
         String nombreOtraParte,
         ESTADORESERVA estadoReserva,
         boolean puedeEscribir,
-        List<MensajeDTO> mensajes
+        List<MensajeDTO> mensajes,
+        /// Foto de perfil de la otra parte (null si no subio una)
+        String fotoOtraParte
 ) {}

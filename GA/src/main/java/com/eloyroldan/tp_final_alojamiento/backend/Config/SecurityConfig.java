@@ -180,6 +180,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/Reporte").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/Reporte/*/resolver").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/Reporte/motivos").hasAnyRole("ADMIN", "CLIENTE", "ANFITRION")
+                        // Detalle del reporte con su contexto (SCRUM-97)
+                        .requestMatchers(HttpMethod.GET, "/Reporte/*").hasRole("ADMIN")
 
                         // ── BUSQUEDA ─────────────────────────────────────────
                         .requestMatchers(HttpMethod.POST, "/Busqueda/interpretar").permitAll()

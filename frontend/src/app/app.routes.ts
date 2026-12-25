@@ -156,6 +156,12 @@ export const routes: Routes = [
     canActivate: [roleGuard(['ADMIN'])],
   },
   {
+    path: 'admin/reportes/:id',
+    title: 'Detalle del reporte',
+    loadComponent: () => import('./features/admin/detalle-reporte/detalle-reporte').then((m) => m.DetalleReporte),
+    canActivate: [idNumericoGuard, roleGuard(['ADMIN'])],
+  },
+  {
     path: 'admin/flujo-dinero',
     title: 'Flujo de dinero',
     loadComponent: () => import('./features/admin/flujo-dinero/flujo-dinero').then((m) => m.FlujoDineroComponent),

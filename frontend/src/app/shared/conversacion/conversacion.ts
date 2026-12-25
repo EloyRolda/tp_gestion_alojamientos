@@ -11,10 +11,11 @@ import { Avatar } from '../avatar/avatar';
 
 /// Componente standalone que muestra la conversación de una reserva y permite
 /// escribir mensajes mientras esté abierta. Se actualiza sola cada 5 segundos.
+import { Kaza } from '../kaza/kaza';
 @Component({
   selector: 'app-conversacion',
   standalone: true,
-  imports: [DatePipe, FormsModule, ErrorCampo, Avatar],
+  imports: [DatePipe, FormsModule, ErrorCampo, Avatar, Kaza],
   templateUrl: './conversacion.html',
   styleUrl: './conversacion.css',
 })

@@ -1,5 +1,6 @@
 package com.eloyroldan.tp_final_alojamiento.backend.Service;
 
+import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.ReservaCompartidaDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ReservaModificarDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.ReservaRegistroDTO;
 import com.eloyroldan.tp_final_alojamiento.backend.DTO.Response.AlojamientoRankingDTO;
@@ -357,6 +358,35 @@ public class ReservaService {
     /// sentidos. Lo usa ReporteService (RF44) para la regla de "solo se puede
     /// reportar a quien tuvo una reserva con vos". Se mira el historial completo:
     /// tambien cuenta una reserva cancelada (igual hubo trato entre ellos).
+    /// Las reservas que unen a dos usuarios, para el detalle de un reporte
+    @Transactional
+    public List<ReservaCompartidaDTO> reservasCompartidas(Long idUsuarioA, Long idUsuarioB) {
+        return reservaRepository.findCompartidas(idUsuarioA, idUsuarioB).stream()
+                .map(this::toCompartidaDTO)
+                .toList();
+    }
+
+    /// Las reservas de un cliente en un alojamiento, para el detalle de un reporte
+    @Transactional
+    public List<ReservaCompartidaDTO> reservasDeClienteEnAlojamiento(Long idCliente, Long idAlojamiento) {
+        return reservaRepository.findDeClienteEnAlojamiento(idCliente, idAlojamiento).stream()
+                .map(this::toCompartidaDTO)
+                .toList();
+    }
+
+    private ReservaCompartidaDTO toCompartidaDTO(Reserva r) {
+        Usuario anfitrion = r.getAlojamiento().getAnfitrion();
+        return new ReservaCompartidaDTO(
+                r.getIdReserva(),
+                r.getAlojamiento().getTitulo(),
+                r.getCliente().getNombre() + " " + r.getCliente().getApellido(),
+                anfitrion.getNombre() + " " + anfitrion.getApellido(),
+                r.getFechaInicio(),
+                r.getFechaFin(),
+                r.getEstadoReserva()
+        );
+    }
+
     public boolean compartieronReserva(Long idUsuarioA, Long idUsuarioB) {
         if (idUsuarioA == null || idUsuarioB == null || idUsuarioA.equals(idUsuarioB)) {
             return false;
@@ -523,7 +553,9 @@ public class ReservaService {
                 anfitrion.getId(),
                 nombreCompleto(anfitrion),
                 reserva.getAlojamiento().getTitulo(),
-                reserva.getEstadoReserva()
+                reserva.getEstadoReserva(),
+                cliente.getFotoUrl(),
+                anfitrion.getFotoUrl()
         );
     }
 

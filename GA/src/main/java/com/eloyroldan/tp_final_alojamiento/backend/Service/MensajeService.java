@@ -15,6 +15,7 @@ import com.eloyroldan.tp_final_alojamiento.backend.Model.Mensaje;
 import com.eloyroldan.tp_final_alojamiento.backend.Model.Reserva;
 import com.eloyroldan.tp_final_alojamiento.backend.Model.Usuario;
 import com.eloyroldan.tp_final_alojamiento.backend.Repository.MensajeRepository;
+import com.eloyroldan.tp_final_alojamiento.backend.Service.Galeria.GaleriaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,6 +37,7 @@ public class MensajeService {
     private final UsuarioService usuarioService;
     private final ApplicationEventPublisher publicador;
     private final AccesoConversacionService accesoConversacionService;
+    private final GaleriaService galeriaService;
 
     public ConversacionDTO conversacion(Long idReserva, Long idUsuario) {
         ParticipantesReservaDTO p = reservaService.participantes(idReserva);
@@ -47,10 +50,13 @@ public class MensajeService {
                 .toList();
 
         String nombreOtraParte;
+        String fotoOtraParte;
         if (idUsuario.equals(p.idCliente())) {
             nombreOtraParte = p.nombreAnfitrion();
+            fotoOtraParte = p.fotoAnfitrion();
         } else {
             nombreOtraParte = p.nombreCliente();
+            fotoOtraParte = p.fotoCliente();
         }
 
         boolean puedeEscribir = p.estado() == ESTADORESERVA.SOLICITADA
@@ -62,7 +68,8 @@ public class MensajeService {
                 nombreOtraParte,
                 p.estado(),
                 puedeEscribir,
-                mensajesDTO
+                mensajesDTO,
+                fotoOtraParte
         );
     }
 
@@ -156,6 +163,14 @@ public class MensajeService {
         Map<Long, List<Mensaje>> porReserva = mensajes.stream()
                 .collect(Collectors.groupingBy(m -> m.getReserva().getIdReserva()));
 
+        // Foto principal de cada alojamiento en una sola consulta (sin N+1)
+        Set<Long> idsAlojamientos = mensajes.stream()
+                .map(m -> m.getReserva().getAlojamiento().getIdAlojamiento())
+                .collect(Collectors.toSet());
+        Map<Long, String> imagenes = idsAlojamientos.isEmpty()
+                ? Map.of()
+                : galeriaService.imagenPrincipalPorAlojamiento(idsAlojamientos);
+
         return porReserva.values().stream()
                 .map(lista -> {
                     Mensaje ultimo = lista.get(0);
@@ -173,7 +188,9 @@ public class MensajeService {
                             soyAnfitrion,
                             ultimo.getTexto(),
                             ultimo.getFechaEnvio(),
-                            sinLeer
+                            sinLeer,
+                            otraParte.getFotoUrl(),
+                            imagenes.get(reserva.getAlojamiento().getIdAlojamiento())
                     );
                 })
                 // Primero las que tienen algo sin leer (sin importar cuantos) y, dentro de

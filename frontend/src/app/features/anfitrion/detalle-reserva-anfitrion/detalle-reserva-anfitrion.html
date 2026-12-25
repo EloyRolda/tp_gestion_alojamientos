@@ -8,7 +8,9 @@
   } @else if (reserva()) {
     @let r = reserva()!;
 
+    <div class="reserva-chat">
     <article class="stack card">
+      <app-foto-alojamiento [idAlojamiento]="r.alojamiento.idAlojamiento" [titulo]="r.alojamiento.titulo" />
       <h1>Reserva #{{ r.idReserva }}</h1>
       <p class="text-muted">Estado: <app-estado [valor]="r.estadoReserva" /></p>
 
@@ -97,5 +99,6 @@
     </article>
 
     <app-conversacion [idReserva]="r.idReserva" />
+    </div>
   }
 </section>

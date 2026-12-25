@@ -71,6 +71,32 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
             """)
     long contarCompartidas(@Param("idA") Long idA, @Param("idB") Long idB);
 
+    /// Las reservas que comparten dos usuarios (en cualquier sentido), con
+    /// alojamiento, anfitrion y cliente ya cargados para el detalle de un reporte
+    @Query("""
+            select r
+            from Reserva r
+            join fetch r.alojamiento a
+            join fetch a.anfitrion
+            join fetch r.cliente
+            where (r.cliente.id = :idA and a.anfitrion.id = :idB)
+               or (r.cliente.id = :idB and a.anfitrion.id = :idA)
+            order by r.fechaInicio desc
+            """)
+    List<Reserva> findCompartidas(@Param("idA") Long idA, @Param("idB") Long idB);
+
+    /// Reservas de un cliente en un alojamiento (contexto de un reporte de alojamiento)
+    @Query("""
+            select r
+            from Reserva r
+            join fetch r.alojamiento a
+            join fetch a.anfitrion
+            join fetch r.cliente
+            where r.cliente.id = :idCliente and a.idAlojamiento = :idAlojamiento
+            order by r.fechaInicio desc
+            """)
+    List<Reserva> findDeClienteEnAlojamiento(@Param("idCliente") Long idCliente, @Param("idAlojamiento") Long idAlojamiento);
+
     //================================ ESTADISTICAS ================================
 
     /// Version "en lote" de lo que necesita EstadisticasController.resumenAnfitrion:

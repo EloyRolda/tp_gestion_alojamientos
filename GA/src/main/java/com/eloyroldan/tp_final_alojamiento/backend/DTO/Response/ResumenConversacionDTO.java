@@ -10,5 +10,8 @@ public record ResumenConversacionDTO(
         boolean soyAnfitrion,
         String ultimoTexto,
         LocalDateTime fechaUltimo,
-        long sinLeer
+        long sinLeer,
+        /// Foto de perfil de la otra parte y foto principal del alojamiento (pueden ser null)
+        String fotoOtraParte,
+        String imagenAlojamiento
 ) {}

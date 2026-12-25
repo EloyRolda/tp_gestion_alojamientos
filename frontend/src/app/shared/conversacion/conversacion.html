@@ -1,5 +1,11 @@
 <section class="stack card" id="mensajes">
-  <h2>Mensajes con {{ nombreOtraParte() }}</h2>
+  <header class="conversacion__cabecera">
+    <app-kaza variante="avatar" [foto]="conversacion()?.fotoOtraParte" />
+    <div>
+      <h2>{{ nombreOtraParte() }}</h2>
+      <p class="text-muted">Mensajes de esta reserva</p>
+    </div>
+  </header>
 
   @if (cargando() && mensajes().length === 0) {
     <p class="text-muted">Cargando mensajes…</p>
